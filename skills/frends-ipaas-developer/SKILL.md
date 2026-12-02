@@ -196,7 +196,7 @@ Documentation/wiring: [sequence-flow](references/shapes/sequence-flow.md) ·
 [staying-current](references/guides/staying-current.md)
 
 ### Custom Tasks — `references/tasks/`
-Authoring your own C# Task. [authoring](references/tasks/authoring.md) ·
+Authoring your own C# Task, after checking the [official catalogue](references/tasks/official-catalog.md). [authoring](references/tasks/authoring.md) ·
 [template](references/tasks/template.md) · [anatomy](references/tasks/anatomy.md) ·
 [metadata](references/tasks/metadata.md) · [packaging](references/tasks/packaging.md) ·
 [testing](references/tasks/testing.md) · [security](references/tasks/security.md) ·

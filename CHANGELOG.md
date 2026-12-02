@@ -9,6 +9,24 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-02
+
+Version comparison, imports that skip unchanged Processes, and a catalogue of the official Tasks.
+
+### Added
+- `process_diff.py`: what changed between two Process versions. Shapes added, removed and changed
+  per setting, flows added and removed, Process fields per JSON leaf (such as a trigger route), and
+  with `--layout` the moved shapes. Reads Platform API exports, Template exports and saved MCP
+  results; exit 1 when something changed.
+- `frends-process-push.sh`: with `--conflict NewVersion` it compares every Process in the file with
+  its latest tenant version (layout included, so a canvas fix still counts) and skips an unchanged
+  import, so no empty version is saved. `--force` imports anyway, `--check` only compares, and after
+  an import the script prints the new version. Confirmed on 6.4.0.1164 with `--check` both ways.
+- `tasks/official-catalog.md`: the 107 active `Frends.*` Task families from the FrendsPlatform
+  organisation by category, with their last update, the legacy families and their newer
+  replacements. Without GUIDs on purpose: those are per tenant.
+- The smoke test runs `process_diff.py` and `frends-process-push.sh --check` on its export.
+
 ## [0.14.0] - 2026-12-02
 
 New read-only scripts, an endpoint tester and review checks taken from Frends' own plugin.

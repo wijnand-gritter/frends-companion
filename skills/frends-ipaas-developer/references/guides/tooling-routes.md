@@ -50,6 +50,7 @@ order, and name the route in the reply.
 | Process Templates: list, export, create from or update with a promoted Process, update linked Processes | none | `frends-templates.sh` | Control Panel |
 | API specifications | none | `frends-api-specs.sh` | Control Panel |
 | Delete a Process (all versions, every Agent Group) | none | `frends-process-delete.sh` (dry run first, then `--confirm "<name>"`) | Control Panel |
+| Compare two versions of a Process | none | `frends-process-pull.sh` twice, then `process_diff.py` | `process_diff.py` on two files |
 | Export for backup or version control | none | `frends-process-pull.sh`, `frends-process-pull.sh --batch` | Control Panel |
 
 MCP tool names are listed without their server prefix.
