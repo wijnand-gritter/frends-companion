@@ -12,7 +12,8 @@ versions were released from a different repository and have no tag here.
 ### Added
 - `frends-templates.sh create`, `update` and `update-processes`: create a Process Template from a
   promoted Process, save a new template version, and move linked Processes to it. Taken from the
-  6.4.0.1164 OpenAPI document; not yet run.
+  6.4.0.1164 OpenAPI document. `create` and `export` confirmed live on 6.4.0.1164; `update` and
+  `update-processes` not yet run.
 
 ### Changed
 - The `frends-canvas-arranger` agent now runs after every build or change, on every route. On the

@@ -25,9 +25,9 @@
 # person's confirmation.
 # A template is portable when its configuration is in Process Variables (#var) rather
 # than Environment Variables (#env); see references/process-file-format/templates-and-imports.md.
-# STATUS: checked against the 6.3.2 and 6.4.0.1164 OpenAPI documents; list confirmed live on
-# 6.4.0.1164 (2026-12-02). create, update and update-processes added from the 6.4 document, not yet
-# run. Confirmed live on 6.3.2.5468
+# STATUS: checked against the 6.3.2 and 6.4.0.1164 OpenAPI documents. list, create and export
+# confirmed live on 6.4.0.1164 (2026-12-02): create returns {"data": <templateId>} and the template
+# is listed as v0.1 under the Process's name. update, update-processes and create-process not yet run. Confirmed live on 6.3.2.5468
 # (frends-smoke-test.sh, frends-write-test.sh): list. export and create-process not yet run: the
 # test tenant still had no Process Template on 2026-10-09.
 set -euo pipefail
