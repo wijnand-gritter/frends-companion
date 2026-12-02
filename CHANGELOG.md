@@ -9,6 +9,11 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-02
+
+The Platform API checked on 6.4, Process Templates created through the API, and the canvas arranger
+on every build.
+
 ### Added
 - `frends-templates.sh create`, `update` and `update-processes`: create a Process Template from a
   promoted Process, save a new template version, and move linked Processes to it. Taken from the
@@ -16,9 +21,10 @@ versions were released from a different repository and have no tag here.
   `update-processes` not yet run.
 
 ### Changed
-- The `frends-canvas-arranger` agent now runs after every build or change, on every route. On the
-  MCP route it checks the wiring, sends a relayout and reads the diagram back for crossing lines and
-  overlapping shapes. `SKILL.md`, `mcp-build-conventions.md` and the README say so.
+- The `frends-canvas-arranger` agent is mandatory: it runs after every build or change, on every
+  route, also after a one-shape fix and after `forceRelayout`. On an MCP draft it measures with
+  `check_canvas.py`, relayouts through `process_batch_mutate` (`process_edit_shape` has no
+  `forceRelayout`) and measures again. `SKILL.md`, `mcp-build-conventions.md` and the README say so.
 - Platform API checked on 6.4.0.1164: every read script passes the smoke test. The operation
   snapshot now holds 111 operations; 6.4 adds the certificate and ACME endpoints and
   `/api/v1/data-protection/status`, and removes none.
