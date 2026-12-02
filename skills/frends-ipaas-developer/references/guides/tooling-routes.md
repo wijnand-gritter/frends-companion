@@ -60,7 +60,7 @@ the workflow to them and add the companion's part before and after.
 | Scope an integration | `frends:integration-planning` | the house standard as an input |
 | Choose a Process shape | `frends:process-patterns` | [best-practices.md](best-practices.md) |
 | Build or edit one Process | `frends:build-a-process` | [mcp-build-conventions.md](mcp-build-conventions.md) in the brief |
-| Build from a confirmed plan | `frends:build-loop`, `frends:deliver-an-integration` | the overlay in the brief |
+| Build from a confirmed plan | `frends:build-loop`, `frends:deliver-loop` (the skill; `deliver-an-integration` is the workflow script it runs) | the overlay in the brief |
 | Review a draft against its plan | `frends:review-a-draft` | `frends-reviewer` for platform and house rules |
 | Find, inspect | `frends:find-and-inspect` | none |
 | Diagnose, fix | `frends:diagnose-failures`, `frends:fix-loop` | [debugging.md](debugging.md) for log levels |

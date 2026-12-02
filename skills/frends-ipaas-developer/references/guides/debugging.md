@@ -37,6 +37,38 @@ run, shape by shape, with start time, duration, what executed, and the result.
 - **"Skip logging result and parameters"** on a shape hides its values from the Instance: use it
   on shapes that carry secrets, personal data or large payloads.
 
+## Process log settings
+Log settings are set per Agent Group, from the "Log settings" button in the Process list for that
+Agent Group, and can be overridden per Process from the Process's action menu by unticking "Use
+Agent Group setting" (docs). The levels, as the log settings page describes them:
+
+- Only errors: no step or Subprocess data. When a Task or Subprocess throws, its parameters are
+  logged with the exception. Promoted results are logged as always.
+- Default: the result of each step except Foreach elements. Arrays are cut at 100 elements and each
+  value at 10,000 characters.
+- Everything: every parameter and result in full, plus the variable values that Decision and While
+  conditions read.
+
+The page says Default logs no input parameters; the 6.4.0 release notes say parameters are now
+logged truncated (see "Changed in 6.4" below), and this guide follows the release notes.
+
+Other settings (docs):
+- "Log Process parameters and return value" logs the trigger's input parameters and every value
+  returned, intermediate returns included, at any level. Use it on a busy API Process at Only
+  errors when the request and response must stay available for audit, such as an order API.
+- Retention: the Log Service deletes Process Instances older than 14 days by default. Set a
+  different period per Agent Group or per Process. The maximum is 60 days, and a Process can be
+  set to zero retention (community notes).
+- "Log everything for" switches one Process to Everything for at most 24 hours and then falls back
+  by itself, so a debug session cannot be forgotten in Production.
+- At Only errors, do not promote results inside Subprocesses. The Subprocess instances are not
+  logged at that level, but their steps are, which stores data nobody can view until cleanup.
+- Production advice: Only errors, "Log Process parameters and return value" off, the shortest
+  retention you can work with; override per Process where an audit needs more.
+
+When a run fails with an error text you recognise, look it up in
+[error-reference.md](error-reference.md) before experimenting.
+
 ## Changed in 6.4
 - Every shape now logs its parameters at the Default level as well as its result, truncated. The
   6.4.0 release notes give 2,000 characters per value and 20 list items. A Process picks this up
@@ -61,5 +93,12 @@ run, shape by shape, with start time, duration, what executed, and the result.
 - Large step values are cut to the logging limits while they are serialised, which makes logging
   them lighter. Applies after a rebuild.
 
+## Related
+- [error-reference.md](error-reference.md): symptom-indexed lookup of known errors and fixes.
+- [../concepts/monitoring-rules.md](../concepts/monitoring-rules.md): alerts across runs, built on
+  promoted values.
+
 ## Source of truth
-`https://docs.frends.com/management-and-operations/dashboard-and-monitoring/process-instances.md`
+- `https://docs.frends.com/management-and-operations/dashboard-and-monitoring/process-instances.md`
+- `https://docs.frends.com/reference/administration/process-log-settings.md`
+- `https://docs.frends.com/release-notes/frends-6.4/version-6.4.0.md`

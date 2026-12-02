@@ -16,15 +16,30 @@
 
 set -euo pipefail
 
+# --- Help ---
+# Every frends-*.sh script sources this file, so -h or --help anywhere on its command line prints
+# that script's header comment (its usage) and exits, before .env is read or the API is called.
+_print_help() {
+  awk 'NR == 1 && /^#!/ { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$1"
+}
+for _arg in "$@"; do
+  if [[ "$_arg" == "-h" || "$_arg" == "--help" ]]; then _print_help "$0"; exit 0; fi
+done
+unset _arg
+
 # --- Environment ---
 
+# The values stay shell variables: they are not exported, so child processes (curl, python3,
+# other tools) do not inherit the secret. Each frends-*.sh script calls load_env itself.
+# xtrace is switched off while the file is read, so `bash -x` never prints a value.
 load_env() {
   local env_file=".env"
   if [[ -f "$env_file" ]]; then
-    set -a
+    local _xt=""; [[ $- == *x* ]] && _xt=1; set +x
     # shellcheck disable=SC1090
     source "$env_file"
-    set +a
+    [[ -n "$_xt" ]] && set -x
+    return 0
   else
     echo "ERROR: .env file not found in $(pwd)" >&2
     exit 1
@@ -118,16 +133,19 @@ get_token() {
   local ssl_flag=""
   [[ "${FRENDS_VERIFY_SSL:-true}" == "false" ]] && ssl_flag="-k"
 
-  local resp
-  resp="$(curl -s $ssl_flag --max-time "${FRENDS_TIMEOUT:-60}" \
+  # The client secret goes to curl on stdin, never on its command line, where `ps` would show it.
+  local resp rc=0 _xt=""
+  [[ $- == *x* ]] && _xt=1; set +x
+  resp="$(printf '%s' "$FRENDS_CLIENT_SECRET" | curl -s $ssl_flag --max-time "${FRENDS_TIMEOUT:-60}" \
     -A "$FRENDS_USER_AGENT" \
     -X POST "$(token_url)" \
     -H "Content-Type: application/x-www-form-urlencoded" \
     --data-urlencode "client_id=${FRENDS_CLIENT_ID}" \
-    --data-urlencode "client_secret=${FRENDS_CLIENT_SECRET}" \
+    --data-urlencode "client_secret@-" \
     --data-urlencode "grant_type=client_credentials" \
-    --data-urlencode "resource=${FRENDS_APPLICATION_URI}")" || {
-    local rc=$?
+    --data-urlencode "resource=${FRENDS_APPLICATION_URI}")" || rc=$?
+  [[ -n "$_xt" ]] && set -x
+  [[ $rc -eq 0 ]] || {
     echo "ERROR: cannot reach the token endpoint $(token_url) (curl exit ${rc}). Check network, VPN or proxy; this is not an authentication failure." >&2
     exit 1
   }
@@ -174,8 +192,9 @@ frends_api() {
   local method="$1"; shift
   local endpoint="$1"; shift
 
-  local token base ssl_flag tmpfile
+  local token base ssl_flag tmpfile _xt=""
   token="$(get_token)"
+  [[ $- == *x* ]] && _xt=1; set +x
   base="$(api_base)"
   ssl_flag=""
   [[ "${FRENDS_VERIFY_SSL:-true}" == "false" ]] && ssl_flag="-k"
@@ -184,11 +203,12 @@ frends_api() {
   RESPONSE_CODE=$(curl -s $ssl_flag \
     --max-time "${FRENDS_TIMEOUT:-120}" \
     -A "$FRENDS_USER_AGENT" \
-    -H "Authorization: Bearer ${token}" \
+    -H @<(printf 'Authorization: Bearer %s\n' "$token") \
     -H "Accept: application/json" \
     -X "$method" \
     -o "$tmpfile" -w "%{http_code}" \
     "${base}/${endpoint}" "$@") || true
+  [[ -n "$_xt" ]] && set -x
 
   if [[ -z "$out_file" ]]; then
     RESPONSE_BODY=$(cat "$tmpfile")

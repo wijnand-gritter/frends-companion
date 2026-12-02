@@ -12,6 +12,11 @@
 #   values[].value, and of the variable's type (String, Number, Boolean, Array,
 #   Secret, Object): --value '"my-value"', --value '30', --value '["a","b"]'.
 #   Confirmed live with a String value: --value '"companion-test"' stores companion-test.
+# - Before it writes, `set` saves the current value to
+#   active-development/env-snapshots/<schemaId>-<environmentId>-<timestamp>.json, so a wrong value
+#   can be put back with `set --value "$(jq -c .value <snapshot>)"`. A Secret value is never written
+#   to disk: its snapshot holds the metadata only. `set` refuses an empty value ("", null, [] or {})
+#   unless --allow-empty.
 # - Setting a value changes the tenant: run `set` only on the person's confirmation.
 #   Never pass a secret on the command line in a shared session; set secrets in the
 #   Control Panel.
@@ -25,7 +30,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/frends-common.sh"
 
 CMD="${1:-}"; shift || true
-NAME="" ID="" ENVID="" VALUE="" RAW="false"
+NAME="" ID="" ENVID="" VALUE="" RAW="false" ALLOW_EMPTY="false"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="$2"; shift 2;;
@@ -33,9 +38,16 @@ while [[ $# -gt 0 ]]; do
     --environment) ENVID="$2"; shift 2;;
     --value) VALUE="$2"; shift 2;;
     --raw) RAW="true"; shift;;
+    --allow-empty) ALLOW_EMPTY="true"; shift;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
 done
+
+# Snapshot of one Environment's value; a Secret keeps metadata only.
+SNAPSHOT_JQ='.data as $d
+  | ($d.values // [] | map(select(.environment.id == $env)) | first) as $v
+  | {schemaId: $d.id, name: $d.name, type: $d.type, environmentId: $env, previous: ($v != null)}
+    + (if $d.type == "Secret" or $v == null then {} else {value: $v.value, modifiedUtc: $v.modifiedUtc, modifier: $v.modifier, version: $v.version} end)'
 
 load_env
 require_tools curl jq
@@ -60,6 +72,17 @@ case "$CMD" in
     [[ -z "$ID" || -z "$ENVID" || -z "$VALUE" ]] && { echo "ERROR: set requires --id, --environment, --value '<json-value>'" >&2; exit 2; }
     # Validate the value is JSON before sending.
     echo "$VALUE" | jq -e . >/dev/null 2>&1 || { echo "ERROR: --value must be valid JSON (e.g. '\"my-value\"')" >&2; exit 2; }
+    if [[ "$ALLOW_EMPTY" != "true" ]] && echo "$VALUE" | jq -e '. == "" or . == null or . == [] or . == {}' >/dev/null; then
+      echo "ERROR: refusing an empty value. Add --allow-empty if you really want to clear it." >&2; exit 2
+    fi
+    # Snapshot the current value first.
+    frends_api GET "environment-variables/${ID}"
+    expect_ok "Read environment variable before the update" || exit 1
+    SNAPDIR="active-development/env-snapshots"; mkdir -p "$SNAPDIR"; chmod 700 "$SNAPDIR" 2>/dev/null || true
+    SNAP="${SNAPDIR}/${ID}-${ENVID}-$(date -u +%Y%m%dT%H%M%SZ).json"
+    echo "$RESPONSE_BODY" | jq --argjson env "$ENVID" "$SNAPSHOT_JQ" > "$SNAP"
+    chmod 600 "$SNAP" 2>/dev/null || true
+    echo "Snapshot of the current value: ${SNAP}"
     frends_api PUT "environment-variables/${ID}/values/${ENVID}" -H "Content-Type: application/json" -d "$VALUE"
     expect_ok "Update environment variable value" || exit 1
     echo "Updated env-var ${ID} value in environment ${ENVID}."

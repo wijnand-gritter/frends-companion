@@ -26,7 +26,41 @@ the cloud, or close to the data it needs. Agents are organized into **Agent Grou
 - Process execution tracing and metrics can be exported to OpenTelemetry.
 - Remote Subprocess execution is re-architected (Agent-specific sessions with batching) for
   high parallel loads - a behaviour-neutral performance change.
+- 6.3.3: API Passthrough Triggers and gateway Agents stream the backend response to the caller
+  instead of reading it fully into memory first, so server-sent events and large downloads pass
+  through as they arrive (release notes 6.3.3).
+- 6.3.3: the Web Portal can read the caller's address from the `X-Forwarded-For` header of trusted
+  reverse proxies, so IP allowlists for Platform Application and OAuth tokens work behind a proxy
+  or load balancer. It is off by default (release notes 6.3.3).
+- 6.3.3: those IP allowlists accept IPv6 and CIDR ranges, such as `10.0.0.0/8` or
+  `2001:db8::/32`, besides an address with a subnet mask. IPv6 callers are no longer matched
+  through a reverse DNS lookup (release notes 6.3.3).
+- 6.3.3: Agents on Azure Service Bus fetch queue-scoped access tokens from the Web Portal at
+  startup with a bootstrap key. Coming from 6.3.2 or earlier, download each Agent's configuration
+  or Kubernetes files again (release notes 6.3.3, docs).
 - 6.4 drops the Legacy Agent; see below.
+
+## Agent operations
+- Settings files are read in order `appsettings.json`, `appsettings.production.json`,
+  `secrets/appsettings.secrets.json`, later ones overriding earlier ones. An install overwrites
+  `appsettings.json` and the secrets file, so lasting changes go in `appsettings.production.json`,
+  which you create yourself next to `appsettings.json`. Changes apply on an Agent restart (docs).
+- An Agent Group with several Agents needs `AgentDatabaseConnectionString` (set in the Agent Group
+  view, the same for every Agent) or `SharedStateStore` to run Schedule and File Triggers.
+  Without either, state stays in per-Agent SQLite and only the Primary Agent
+  (`IsLimitedAgent: false`) runs Schedule, File and Conditional Triggers (docs).
+- Messages that do not fit the message bus travel through `LargeMessageStoreUri` (docs). The
+  limit is 200 KB (community notes, from the Technical details for Frends Agent page).
+- Azure Service Bus needs outbound 443, 5671 and 5672. When 5671 and 5672 cannot be opened, add
+  `;TransportType=AmqpWebSockets` to the connection string to use 443 (community notes, from the
+  Agent connectivity requirements page). The settings page lists only the `UseAmqpWebSockets`
+  flag under `AzureServiceBusSasTokenConfiguration` (docs).
+- HTTP Trigger Basic authentication does not work on Cloud Agents (community notes, from the HTTP
+  Trigger page). Use an API Policy instead.
+- Synchronize agents, a button on the Agent Group view, makes all active Agents refresh deployment
+  caches, reload active Process configurations and update Environment Variables without a service
+  restart (community notes, from the Agent Groups page). No page read says when synchronisation
+  otherwise happens.
 
 ## Changed in 6.4
 - The Legacy Agent and its installer are gone. A tenant that still has Legacy Agents is not updated
@@ -62,4 +96,6 @@ cloud tenant handles them for you.
   in 6.4.0; check such entries on an older installation.
 
 ## Source of truth
-`https://docs.frends.com/hybrid-integration-architecture/frends-runtime.md`
+`https://docs.frends.com/hybrid-integration-architecture/frends-runtime.md`,
+`https://docs.frends.com/reference/architecture/agent-application-settings.md`,
+`https://docs.frends.com/release-notes/frends-6.3/version-6.3.3.md`
