@@ -143,6 +143,10 @@ TID="$(first_id id)"
 if [[ -n "$TID" ]]; then run "templates export" bash "$S/frends-templates.sh" export --ids "$TID" --out "$WORK/template.json"
 else skip "templates export" "no Process Template"; fi
 
+run "certificates list" bash "$S/frends-certificates.sh" list
+if [[ -n "$AG" ]]; then run "endpoint-test (dry run)" bash "$S/frends-endpoint-test.sh" --path api/companion/smoke-test --agent-group "$AG"
+else skip "endpoint-test (dry run)" "FRENDS_DEV_AGENT_GROUP_ID unset"; fi
+
 run "api-specs list" bash "$S/frends-api-specs.sh" list --raw
 SID="$(first_id id)"
 if [[ -n "$SID" ]]; then run "api-specs show" bash "$S/frends-api-specs.sh" show --id "$SID"

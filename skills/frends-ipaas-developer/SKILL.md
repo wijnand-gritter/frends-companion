@@ -190,6 +190,7 @@ Documentation/wiring: [sequence-flow](references/shapes/sequence-flow.md) ·
 [code-shape-style](references/guides/code-shape-style.md) ·
 [deployment](references/guides/deployment.md) · [debugging](references/guides/debugging.md) ·
 [error-reference](references/guides/error-reference.md) ·
+[testing-endpoints](references/guides/testing-endpoints.md) ·
 [subprocess-extraction](references/guides/subprocess-extraction.md) ·
 [cli_tool_reference](references/guides/cli_tool_reference.md) ·
 [staying-current](references/guides/staying-current.md)

@@ -77,6 +77,7 @@ Detail: `../../frends-ipaas-developer/references/process-file-format/exception-h
 | NAM-04 | Process name shows source, target and purpose; Subprocess name shows function and whether it is shared | convention | minor | manual |
 | NAM-05 | an API is named after the business capability | convention | minor | manual |
 | NAM-06 | Environment Variables grouped by system, readable, documented | convention | minor | manual |
+| NAM-07 | no "test", "demo", "mock", "dummy" or "temp" in a Process or shape name a reader sees | convention | minor | auto |
 
 ## Logging
 
@@ -98,6 +99,7 @@ Detail: `../../frends-ipaas-developer/references/process-file-format/exception-h
 | SEC-04 | no input concatenated into SQL text: `#trigger` is major, `#var` and `#result` minor | convention | major | auto |
 | SEC-05 | external input is validated before use | convention | major | manual |
 | SEC-06 | personal data in logs or archives is a recorded decision | convention | major | manual |
+| SEC-08 | a connection string and its password are two Environment Variables, the password a Secret, so the password can rotate alone | convention | minor | manual |
 | SEC-07 | every published endpoint (API, HTTP, MCP trigger) requires authentication | convention | blocker | manual |
 
 ## Design
@@ -117,6 +119,9 @@ Detail: `../../frends-ipaas-developer/references/process-file-format/exception-h
 | STR-03 | a Code Task makes no calls to outside systems; the dedicated Task does | convention | major | auto (heuristic), manual |
 | STR-04 | logic with a native shape or that belongs in data is not in a Code Task: business throws, `#var` assignments, sleeps, value lists, else-if chains | convention | minor | auto (heuristic), manual |
 | STR-05 | on 6.4, a JSON mapping in a Code Task is a Visual Data Mapper: a Code Task named "Map ...", "Transform ..." or "Convert ...", or one that sets three or more JSON fields one by one | convention | minor | auto (heuristic) |
+| STR-06 | a Code Task reads easily: lines of 100 characters or fewer, no lambdas | convention | minor | auto |
+| STR-07 | flows never cross on the canvas; `check_canvas.py` counts L1 to L6 at zero | convention | minor | manual (`check_canvas.py`) |
+| STR-08 | before a Checkpoint, parallel and decision branches have merged, and no delegate (`Func`, `Action`) or other unserialisable value is held | platform | major | manual |
 
 ## API
 
@@ -129,6 +134,7 @@ Detail: `../../frends-ipaas-developer/references/process-file-format/exception-h
 | API-05 | the specification was approved before the build | convention | major | manual |
 | API-06 | the API and its linked Processes are deployed together | convention | major | manual |
 | API-07 | versioning decided at creation; breaking change is a new major version | convention | major | manual |
+| API-08 | an HTTP or API trigger route carries the API name and a major version (`api/orders/v1/...`) | convention | minor | auto (version) |
 
 ## Documentation and lifecycle
 
