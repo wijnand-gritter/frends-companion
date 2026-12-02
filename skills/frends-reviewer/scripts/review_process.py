@@ -76,6 +76,12 @@ CODE_FIELD_SET = re.compile(r"\[\s*\"[^\"]+\"\s*\]\s*=(?!=)|\bnew\s+JProperty\s*
 # STR-05: a Code Task whose display name says it maps, e.g. "Map record", "Transform order"
 CODE_MAPPING_NAME = re.compile(r"^\s*(map|transform|convert)\b", re.IGNORECASE)
 CODE_DYNAMIC_JOBJECT = re.compile(r"\bdynamic\s+([A-Za-z_]\w*)\s*=\s*new\s+JObject\s*\(")
+# NAM-07: words a reader should not see in a production name (Frends plugin review checks).
+PLACEHOLDER_WORD = re.compile(r"(?i)\b(test|demo|mock|dummy|tmp|temp)\b")
+# STR-06: a lambda in a Code Task (x => ..., (a, b) => ...); a switch arm on a literal is not one.
+CODE_LAMBDA = re.compile(r"(\b[A-Za-z_]\w*|\))\s*=>")
+# API-08: a version segment in an HTTP or API trigger route, e.g. api/orders/v1/...
+ROUTE_VERSION = re.compile(r"(^|/)v\d+(/|$)", re.I)
 TRAILING_VERSION = re.compile(r"^.+ - \d+\.\d+(\.\d+)?$")
 # Error-pipeline Processes (the shared handler and the error-event listener) swallow failures and
 # leave the unhandled-error hook empty by design. Matched by name; extend with --pipeline.
@@ -410,6 +416,13 @@ def review(export, path, disabled, import_check=True, pipeline=()):
             lines = code.count("\n") + 1 if code else 0
             if lines > 40:
                 add("STR-02", "info", label(nid), f"Code Task of {lines} lines", "split into shapes with one action each")
+            long_lines = sum(1 for ln in code.splitlines() if len(ln.rstrip()) > 100)
+            if long_lines:
+                add("STR-06", "minor", label(nid), f"{long_lines} line(s) over 100 characters in a Code Task",
+                    "break the expression up, or move the logic into shapes")
+            if CODE_LAMBDA.search(code):
+                add("STR-06", "minor", label(nid), "lambda in a Code Task",
+                    "use a loop shape, a Visual Data Mapper or a plain expression a reviewer can read")
             if _truthy(params.get("useStatementMode")):
                 if CODE_IO.search(code):
                     add("STR-03", "major", label(nid), "call to an outside system inside a Code Task",
@@ -494,6 +507,20 @@ def review(export, path, disabled, import_check=True, pipeline=()):
         add("NAM-01", "minor", name, "Process name contains brackets", "e.g. 'Shared - Handle process error'")
     if ENV_TOKEN.search(name):
         add("NAM-02", "minor", name, "Process name carries an environment token", "remove it")
+    shown = [("Process", name)] + [(label(nid), nm) for nid, (_t, nm) in g.nodes.items() if nm]
+    for where, text in shown:
+        m = PLACEHOLDER_WORD.search(text or "")
+        if m:
+            add("NAM-07", "minor", where if where != "Process" else name,
+                f"name contains '{m.group(1)}'", "use the business name a reader expects in production")
+
+    # ---- API-08: version in an HTTP or API trigger route
+    for trg in _json_field(p, "TriggersJson", []) or []:
+        cfg = (trg or {}).get("config") or {}
+        route = str(cfg.get("routeTemplate") or cfg.get("url") or cfg.get("path") or "")
+        if route and "Http" in str(trg.get("$type", "Http")) and not ROUTE_VERSION.search(route.strip("/")):
+            add("API-08", "minor", f"trigger '{route}'", "HTTP route has no version segment",
+                "use api/<api name>/v<major>/<resource>, e.g. api/orders/v1/orders")
 
     # ---- documentation (an MCP result carries no description or tags)
     desc = (p.get("Description") or "").strip()

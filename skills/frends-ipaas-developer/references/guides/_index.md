@@ -9,6 +9,7 @@ Cohesive workflow essays. Entity-specific detail lives in the entity files; guid
 | [mcp-build-conventions.md](mcp-build-conventions.md) | House rules mapped onto the MCP process builder parameters; MCP gaps. |
 | [bpmn-modeling.md](bpmn-modeling.md) | Designing a correct, readable flow; a worked example. |
 | [subprocess-extraction.md](subprocess-extraction.md) | When a chunk should become a Subprocess - the extract/keep checklist and the deploy-order tax. |
+| [testing-endpoints.md](testing-endpoints.md) | Calling a deployed HTTP or API trigger with `frends-endpoint-test.sh`, and reading the answer. |
 | [error-handling.md](error-handling.md) | Outcome to end shape, the visible-failure catch pattern, loops, retry, the unhandled-error hook. |
 | [native-shapes-first.md](native-shapes-first.md) | Build default: logic in Tasks, shapes and data; a Code shape only for one action nothing else expresses. |
 | [code-shape-style.md](code-shape-style.md) | House C# style for Code shapes: full-word naming, sparse why-comments, formatting. |

@@ -43,7 +43,10 @@ order, and name the route in the reply.
 | Environment Variable values per Environment | none | `frends-env-vars.sh set` | Control Panel |
 | Tasks: find, inspect, import | `list_tasks`, `search_task_packages`, `inspect_task`, `import_task` | none | Control Panel Tasks page |
 | Tags | none | `frends-tags.sh` | Control Panel |
-| Certificates (6.4) | none | none yet: `/api/v1/certificates` and `/api/v1/acme` are in the 6.4 Platform API, not in the scripts | Control Panel |
+| Certificates (6.4): list, expiry, usages, install status per Agent | none | `frends-certificates.sh` (read-only) | Control Panel |
+| Certificates (6.4): upload, activate, revoke, delete, ACME orders | none | none: the operations are in the 6.4 Platform API, not in the scripts | Control Panel |
+| Audit trail: who changed what, through MCP, the API or the Control Panel | none | `frends-audit-log.sh` (the route is enabled per tenant by Frends Support) | Control Panel |
+| Call an HTTP or API trigger to test it | none | `frends-endpoint-test.sh` (dry run first, then `--confirm`) | a REST client |
 | Process Templates: list, export, create from or update with a promoted Process, update linked Processes | none | `frends-templates.sh` | Control Panel |
 | API specifications | none | `frends-api-specs.sh` | Control Panel |
 | Delete a Process (all versions, every Agent Group) | none | `frends-process-delete.sh` (dry run first, then `--confirm "<name>"`) | Control Panel |
