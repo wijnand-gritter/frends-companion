@@ -3,7 +3,9 @@
 # The MCP server has no template tools; this script is the route for templates.
 #
 # Subcommands:
-#   list   [--name <substring>] [--type All|ProcessTemplatesOnly|SubprocessTemplatesOnly] [--raw]
+#   list   [--name <substring>] [--type All|ProcessTemplatesOnly|SubprocessTemplatesOnly] [--deleted] [--raw]
+#              Deleted templates stay in the API's list with isDeleted true (a soft delete, seen on
+#              6.4.0.1164); list hides them unless --deleted.
 #              GET  /api/v1/process-templates
 #   export --ids <templateId,...> [--out <file>]
 #              GET  /api/v1/process-templates/export?templateIds=..
@@ -30,7 +32,7 @@
 # STATUS: checked against the 6.3.2 and 6.4.0.1164 OpenAPI documents. list, create and export
 # confirmed live on 6.4.0.1164 (2026-12-02): create returns {"data": <templateId>} and the template
 # is listed as v0.1 under the Process's name. update, update-processes and create-process not yet run;
-# delete dry run confirmed live, the delete itself not yet run. Confirmed live on 6.3.2.5468
+# delete confirmed live on 6.4.0.1164: a soft delete, the record stays with isDeleted true. Confirmed live on 6.3.2.5468
 # (frends-smoke-test.sh, frends-write-test.sh): list. export and create-process not yet run: the
 # test tenant still had no Process Template on 2026-10-09.
 set -euo pipefail
@@ -40,7 +42,7 @@ source "$SCRIPT_DIR/frends-common.sh"
 
 CMD="${1:-}"; shift || true
 NAME="" TYPE="" IDS="" ID="" OUT="" DESC="" VARS="null" RAW="false"
-CONFIRM="false" PID="" TGUID="" MAJOR="" MINOR="" TTAGS="" PTAGS="" LINK="false" PIDS=""
+CONFIRM="false" DELETED="false" PID="" TGUID="" MAJOR="" MINOR="" TTAGS="" PTAGS="" LINK="false" PIDS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="$2"; shift 2;;
@@ -60,6 +62,7 @@ while [[ $# -gt 0 ]]; do
     --process-tags) PTAGS="$2"; shift 2;;
     --link) LINK="true"; shift;;
     --confirm) CONFIRM="true"; shift;;
+    --deleted) DELETED="true"; shift;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -74,6 +77,7 @@ case "$CMD" in
     [[ -n "$TYPE" ]] && QS="${QS}&templateType=${TYPE}"
     frends_api GET "process-templates?${QS}"
     expect_ok "List Process Templates" || exit 1
+    if [[ "$DELETED" != "true" ]]; then RESPONSE_BODY=$(echo "$RESPONSE_BODY" | jq '.data |= map(select(.isDeleted != true))'); fi
     if [[ "$RAW" == "true" ]]; then echo "$RESPONSE_BODY" | jq '.'; else
       echo "$RESPONSE_BODY" | jq -r '.data[] | "id=\(.id)\t\(.name)\tv\(.majorVersion).\(.minorVersion)\tguid=\(.uniqueIdentifier)\(if .isSubprocess then "  [subprocess]" else "" end)"'
     fi
@@ -115,7 +119,7 @@ case "$CMD" in
     frends_api GET "process-templates?PageSize=200"
     expect_ok "List Process Templates" || exit 1
     FOUND=$(echo "$RESPONSE_BODY" | jq -r --arg ids "$IDS" '($ids | split(",") | map(select(. != "") | tonumber)) as $want
-      | .data[] | select(.id as $i | $want | index($i)) | "id=\(.id)\t\(.name)\tv\(.majorVersion).\(.minorVersion)"')
+      | .data[] | select(.isDeleted != true) | select(.id as $i | $want | index($i)) | "id=\(.id)\t\(.name)\tv\(.majorVersion).\(.minorVersion)"')
     WANT=$(echo "$IDS" | tr ',' '\n' | sed '/^$/d' | wc -l | tr -d ' ')
     GOT=$(printf '%s' "$FOUND" | grep -c . || true)
     echo "$FOUND"

@@ -20,8 +20,10 @@
 #
 # A delete cannot be undone through the API. Run it only on the person's explicit confirmation,
 # naming the Process. To remove one deployment instead, use frends-deploy.sh undeploy.
-# STATUS: added from the 6.4.0.1164 OpenAPI document (2026-12-02); dry run confirmed live, delete not
-# yet run.
+# STATUS: added from the 6.4.0.1164 OpenAPI document and confirmed live there on 2026-12-02 on a
+# throwaway Process deployed to Development: HTTP 204, every version then has isDeleted true and the
+# deployment is gone. Unlike frends-deploy.sh undeploy, this also works on Development. A deleted
+# Process can still show in MCP list_processes for a while; trust the Platform API.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
@@ -72,7 +74,7 @@ LINKED="$RESPONSE_BODY"
 frends_api GET "process-templates?processTemplateName=$(jq -rn --arg v "$NAME" '$v|@uri')&PageSize=200"
 expect_ok "List templates" || exit 1
 TEMPLATES="$(jq -rn --argjson a "$LINKED" --argjson b "$RESPONSE_BODY" --arg n "$NAME" \
-  '[($a.data[]), ($b.data[] | select(.name == $n))] | unique_by(.id) | map("\(.name) (id \(.id))") | join(", ")')"
+  '[($a.data[]), ($b.data[] | select(.name == $n))] | map(select(.isDeleted != true)) | unique_by(.id) | map("\(.name) (id \(.id))") | join(", ")')"
 
 echo "Process:     ${NAME}"
 echo "GUID:        ${GUID}"
