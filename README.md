@@ -210,9 +210,10 @@ checker script, adds the checks a person has to make, and reports findings with 
 severity and a fix. Point it at your own standard through `house_standards.md` in your workspace;
 your conventions then replace the baseline.
 
-The `frends-canvas-arranger` agent reviews a generated process before you import it. It checks every
-shape is wired and tidies the layout, which matters because a file that imports cleanly can still be
-unreadable on the canvas.
+The `frends-canvas-arranger` agent runs after every build or change, on every route. It checks that
+every shape is wired and tidies the layout: in a generated file it sets the coordinates itself, and
+in an MCP draft it reads the diagram, asks the builder for a relayout and checks the result. This
+matters because a Process that validates can still be unreadable on the canvas.
 
 ## Commands
 

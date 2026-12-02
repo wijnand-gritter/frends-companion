@@ -32,7 +32,8 @@ or stripping will fail.
   `Description`, `Modified`, `Modifier`.
 - `FrendsVersion` (e.g. `6.2.3.3649`), `ProcessExecutionVersion` (e.g. `6.2.10`), `TargetFramework`
   (`net8.0` in 6.2 exports, `net10.0` in 6.3 exports: confirmed on a 6.3.2.5468 export with
-  `FrendsVersion` `6.3.2.5468`). Copy the three values from a sample export of the target tenant.
+  `FrendsVersion` `6.3.2.5468`; a 6.4.0.1164 export has `ProcessExecutionVersion` `6.4.8` and
+  `net10.0`). Copy the three values from a sample export of the target tenant.
 - Packaging fields, present on both Processes and Subprocesses (each compiles into a package):
   `AssemblyName`, `PackageId` (a sanitized name plus the GUID with dashes removed), `PackageVersion`.
   The distinguishing flag is `IsSubprocess` (true for a Subprocess), not the presence of these fields.
