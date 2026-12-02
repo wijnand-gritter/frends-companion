@@ -6,6 +6,7 @@ fits and a [Code Task](../shapes/code-task.md) cannot do the work.
 
 | File | What / when to read |
 | --- | --- |
+| [official-catalog.md](official-catalog.md) | The official `Frends.*` Task families by category, last update, legacy families and their successors. Check here before building your own. |
 | [authoring.md](authoring.md) | When to build; the workflow from template to release; the platform's method rules. Start here. |
 | [template.md](template.md) | Installing and running `dotnet new frends-task`, what it generates, de-branding the output. |
 | [anatomy.md](anatomy.md) | The contract: signature, tabs, result, error handling, validation, multi-operation Tasks, disposal, layouts per Task type. |

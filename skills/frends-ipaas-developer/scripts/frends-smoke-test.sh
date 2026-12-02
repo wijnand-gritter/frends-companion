@@ -112,6 +112,8 @@ PY
 )"
     RESULTS+=("INFO|export versions|$FV")
     run "generate_process.py --validate" python3 "$S/generate_process.py" --validate "$WORK/export.json"
+    run "process_diff.py (export against itself)" python3 "$S/process_diff.py" "$WORK/export.json" "$WORK/export.json"
+    run "process-push --check (unchanged)" bash "$S/frends-process-push.sh" --file "$WORK/export.json" --check
     if [[ -f "$REVIEWER" ]]; then
       python3 "$REVIEWER" "$WORK/export.json" >> "$LOG" 2>&1
       rc=$?; [[ $rc -le 1 ]] && RESULTS+=("PASS|review_process.py on export|exit $rc (1 = findings)") || RESULTS+=("FAIL|review_process.py on export|exit $rc")
