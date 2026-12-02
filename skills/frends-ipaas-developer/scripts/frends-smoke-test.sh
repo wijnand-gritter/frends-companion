@@ -92,6 +92,13 @@ if [[ -z "$PGUID" && -n "$DGUID" ]]; then
   NOTE="deployed Process $DGUID"
   run "process-list --guid (deployed)" bash "$S/frends-process-list.sh" --guid "$DGUID" --raw
   pick_live
+  # Versions come oldest first: a Process with more than one page of versions has its latest
+  # version on the last page (seen on 6.4.0.1164 with 117 versions).
+  LAST="$(jq -r '.paging.lastPage // empty' "$WORK/last" 2>/dev/null | sed -n 's/.*pageNumber=\([0-9]*\).*/\1/p')"
+  if [[ -z "$PGUID" && -n "$LAST" && "$LAST" != "1" ]]; then
+    run "process-list --guid --page $LAST" bash "$S/frends-process-list.sh" --guid "$DGUID" --page "$LAST" --raw
+    pick_live
+  fi
 fi
 
 if [[ -n "$PGUID" && -n "$PVER" ]]; then
@@ -141,6 +148,7 @@ else skip "api-specs show" "no API specification"; fi
 BASE="${FRENDS_API_BASE_URL:-https://${FRENDS_TENANT}.frendsapp.com}"; BASE="${BASE%/}"
 SSL=""; [[ "${FRENDS_VERIFY_SSL:-true}" == "false" ]] && SSL="-k"
 if curl -s $SSL --max-time 60 -o "$WORK/swagger.json" -H "Authorization: Bearer $(get_token)" "$BASE/v1.0/swagger.json" && jq -e .paths "$WORK/swagger.json" >/dev/null 2>&1; then
+  cp "$WORK/swagger.json" "$OUTDIR/swagger-$TS.json"
   run "check_api_drift.py (live OpenAPI)" python3 "$S/check_api_drift.py" "$WORK/swagger.json"
 else skip "check_api_drift.py (live OpenAPI)" "could not fetch /v1.0/swagger.json"; fi
 

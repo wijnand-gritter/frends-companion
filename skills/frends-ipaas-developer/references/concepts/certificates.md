@@ -14,8 +14,11 @@ pasted into an Environment Variable or installed by hand on each Agent host.
   - Client certificates, for calls to partner systems that require mutual TLS.
   - Issuer certificates, which HTTP Triggers use to authenticate callers by client certificate.
     The Agent picks up a new issuer certificate without a restart.
-- Upload goes through the Frends Platform API. The companion's scripts do not cover these
-  operations yet: check the tenant's OpenAPI document with `scripts/check_api_drift.py` first.
+- Upload goes through the Frends Platform API. The 6.4.0.1164 OpenAPI document has
+  `/api/v1/certificates` (list, upload, show, delete, `usages`, `activate`, `distribute`, `revoke`)
+  and `/api/v1/acme` (providers, accounts, orders, `validate`, `finalize`). The companion's scripts
+  do not call them yet: use the Control Panel, and check the tenant's document with
+  `scripts/check_api_drift.py` before scripting one.
 - ACME ordering from Let's Encrypt, ZeroSSL or any ACME directory, with the `http-01`, `dns-01` and
   `dns-persist-01` challenges (wildcards with the DNS challenges). Renewal is automatic at two
   thirds of the validity period for `http-01` and `dns-persist-01`.
