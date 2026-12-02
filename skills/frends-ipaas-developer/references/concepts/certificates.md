@@ -16,9 +16,11 @@ pasted into an Environment Variable or installed by hand on each Agent host.
     The Agent picks up a new issuer certificate without a restart.
 - Upload goes through the Frends Platform API. The 6.4.0.1164 OpenAPI document has
   `/api/v1/certificates` (list, upload, show, delete, `usages`, `activate`, `distribute`, `revoke`)
-  and `/api/v1/acme` (providers, accounts, orders, `validate`, `finalize`). The companion's scripts
-  do not call them yet: use the Control Panel, and check the tenant's document with
-  `scripts/check_api_drift.py` before scripting one.
+  and `/api/v1/acme` (providers, accounts, orders, `validate`, `finalize`). `scripts/frends-certificates.sh`
+  reads them: `list` across Agent Groups (`--expiring-days N` exits 1 when one expires within N
+  days, for a scheduled check), `show` with the install status per Agent, and `usages`, the
+  deployed Process versions that depend on a certificate. The list call needs the Agent Group's
+  internal name (`Default`), not its display name. Changes stay in the Control Panel.
 - ACME ordering from Let's Encrypt, ZeroSSL or any ACME directory, with the `http-01`, `dns-01` and
   `dns-persist-01` challenges (wildcards with the DNS challenges). Renewal is automatic at two
   thirds of the validity period for `http-01` and `dns-persist-01`.

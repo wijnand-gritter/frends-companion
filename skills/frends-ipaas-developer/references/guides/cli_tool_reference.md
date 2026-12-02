@@ -89,6 +89,9 @@ through Frends API Management; they do not open the Platform API.
 | `frends-process-pull.sh` | Exports one Process version, or several with `--batch --ids`. | `GET /processes/{guid}/versions/{ver}/export`, `GET /processes/{id}/export`, `GET /processes/batch-export` | no |
 | `frends-process-push.sh` | Imports a Process export; `--conflict` defaults to `Error`. | `POST /processes/batch-import` | yes |
 | `frends-process-delete.sh` | Deletes a Process with all its versions and undeploys it from every Agent Group. Dry run by default; deletes only with `--confirm "<exact name>"`, and stops when it is deployed outside Development, is a Subprocess or has a template, unless the matching `--allow-*` flag is given. | `GET /processes`, `GET /process-deployments`, `GET /process-templates`, `DELETE /processes/{guid}` | yes |
+| `frends-certificates.sh` | list (all Agent Groups, `--expiring-days N`) / show / usages of certificates (6.4). | `GET /certificates`, `GET /certificates/{guid}`, `GET /certificates/{guid}/usages`, `GET /environments` | no |
+| `frends-audit-log.sh` | Reads the audit trail, filtered by date, user and action. The route is off until Frends Support enables it per tenant; it then answers 403 or 404. | `GET /audit-log` | no |
+| `frends-endpoint-test.sh` | Calls an HTTP or API trigger on an Agent Group: dry run by default, API key from `.env` through a header file, retry on cold start. See [testing-endpoints.md](testing-endpoints.md). | `GET /agent-groups/{id}`, then the trigger route on the Agent | yes, it runs the Process |
 | `frends-deploy.sh` | list / show / deploy / undeploy / activate / deactivate / run. | `/process-deployments...` | yes, except list and show |
 | `frends-instances.sh` | list / details / counts / acknowledge Process Instances. | `/instances/{agentGroupId}...` | acknowledge |
 | `frends-env-vars.sh` | list / show / set Environment Variable values per Environment. | `/environment-variables...` | set |
