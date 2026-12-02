@@ -9,6 +9,10 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+A measured canvas check, and the canvas arranger on every route.
+
 ### Added
 - `scripts/check_canvas.py` measures a Process canvas: integrity, edges through shapes, diagonal
   segments, endpoints off their shape, shapes outside their container, overlapping siblings,
@@ -476,7 +480,8 @@ tenant, and native shapes as the build default.
 ## [0.1.0] - initial scaffold
 - Initial Frends Companion plugin, marketplace, and bundled skill.
 
-[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.2...main
+[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.10.0...main
+[0.10.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.2...frends-companion-developer--v0.10.0
 [0.9.2]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.1...frends-companion-developer--v0.9.2
 [0.9.1]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.0...frends-companion-developer--v0.9.1
 [0.9.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.8.3...frends-companion-developer--v0.9.0
