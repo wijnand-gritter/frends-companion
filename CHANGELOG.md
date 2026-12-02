@@ -9,6 +9,41 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-02
+
+Safer Platform API scripts and the gaps found in a review against the
+current Frends docs.
+
+### Security
+- `frends-common.sh` sends the client secret to curl on stdin and the bearer token through a header
+  file, so neither appears on a command line where `ps` shows it. `.env` values are no longer
+  exported to child processes, and xtrace is switched off while secrets are handled.
+- `frends-env-vars.sh set` snapshots the current value to `active-development/env-snapshots/`
+  before it writes (a Secret keeps metadata only, never its value) and refuses an empty value unless
+  `--allow-empty`.
+
+### Added
+- `-h` and `--help` on every `frends-*.sh` script, handled once in `frends-common.sh`, before
+  `.env` is read.
+- `guides/error-reference.md`: 40 numbered symptoms (E01 to E40) with cause, fix and the reference
+  to read, and a "Before you retry" checklist. `SKILL.md` now says to look the symptom up first and
+  to stop after three or four experiments with a summary for the person.
+- `concepts/monitoring-rules.md`: rules per Environment on promoted values, operators,
+  aggregation, intervals, delays, the `#trigger.data.monitoringRule.*` references and
+  `IsForMonitoringRule`.
+- `debugging.md` § Process log settings: retention, "Log everything for", parameter logging.
+- Checkpoint: branches merge first, state is JSON, delegates are rejected (6.3.3), a paused run
+  stays on its Agent, and the 6.3.3 fixes.
+- Shared State limits (100,000 characters, TTL 1 minute to 30 days, SQLite locking), Agent
+  operations and the 6.3.3 Agent changes, Passthrough APIs and the API Policy authentication order.
+- `triggers/mcp.md` § Access: the `/mcp` endpoint, Private Application tokens and the `mcp_tools`
+  claim (`*`, `namespace.*`, a name or a list), and the AI Connector bypass.
+
+### Fixed
+- `triggers/mcp.md`: a tool name must be unique across all activated Processes in the tenant, not
+  per Agent; names use letters, digits and underscores, with a dot for a namespace.
+- `tooling-routes.md`: `frends:deliver-loop` is the skill; `deliver-an-integration` is its workflow.
+
 ## [0.12.0] - 2026-12-02
 
 Deletes on the Platform API route, with a dry run as the default.
