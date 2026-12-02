@@ -1,6 +1,6 @@
 ---
 name: frends-canvas-arranger
-description: "Checks sequence-flow integrity and canvas layout of a Frends Process with scripts/check_canvas.py, then fixes what it finds. Works on a generated or hand-edited Process file, on an export pulled through the Platform API and edited by a script, and as an audit of a Process built or changed through the MCP (save get_process_data as JSON; on the MCP route the builder lays out with forceRelayout, and fixes go back through the builder or the Platform API). Use this agent when a Frends Process or Subprocess BPMN/JSON file has been generated or edited (e.g. via the frends-ipaas-developer skill's generator or a hand-authored export) and needs its flow integrity checked and its diagram layout tidied before import. Invoke it after creating or modifying a Process file to ensure every shape is correctly wired and the layout reads cleanly.\n\nExamples:\n\n<example>\nContext: A Frends Process JSON was just generated.\nuser: \"Generate a Process: HTTP trigger, validate JSON, call the Orders subprocess, return 200\"\nassistant: \"I've generated the Process with an API trigger, a Code Task for validation, a Call Subprocess shape, and a Return.\"\n<commentary>A Process file was just produced, so launch frends-canvas-arranger to verify sequence-flow integrity and layout before importing.</commentary>\nassistant: \"Now let me use the frends-canvas-arranger agent to check the wiring and tidy the BPMN layout.\"\n</example>\n\n<example>\nContext: The user added error handling to an existing Process export.\nuser: \"Add a Try/Catch scope and a Throw around the SQL step\"\nassistant: \"I've added a Scope with a Catch branch and a Throw shape around the SQL Task.\"\n<commentary>Significant shape/branch changes were made, so launch frends-canvas-arranger to confirm the new branches are wired and laid out.</commentary>\nassistant: \"Let me run the frends-canvas-arranger agent to verify the Catch path is wired and positioned clearly.\"\n</example>"
+description: "ALWAYS run this agent after building or changing a Frends Process or Subprocess, on every route: an MCP draft (give it the draft id), a file generated with the frends-ipaas-developer skill's generator, or an edited export (give it the path). It checks that every shape is wired and makes the canvas readable, measured with scripts/check_canvas.py before and after: on a file or an export edited by a script it sets the diagram coordinates, on an MCP draft it saves get_process_data as JSON, sends a relayout through process_batch_mutate and measures again. Run it before validate_process or review_process.py, also after a one-shape fix and also when forceRelayout was already sent.\n\nExamples:\n\n<example>\nContext: A Frends Process JSON was just generated.\nuser: \"Generate a Process: HTTP trigger, validate JSON, call the Orders subprocess, return 200\"\nassistant: \"I've generated the Process with an API trigger, a Code Task for validation, a Call Subprocess shape, and a Return.\"\n<commentary>A Process file was just produced, so launch frends-canvas-arranger to verify sequence-flow integrity and layout before importing.</commentary>\nassistant: \"Now let me use the frends-canvas-arranger agent to check the wiring and tidy the BPMN layout.\"\n</example>\n\n<example>\nContext: The user added error handling to an existing Process export.\nuser: \"Add a Try/Catch scope and a Throw around the SQL step\"\nassistant: \"I've added a Scope with a Catch branch and a Throw shape around the SQL Task.\"\n<commentary>Significant shape/branch changes were made, so launch frends-canvas-arranger to confirm the new branches are wired and laid out.</commentary>\nassistant: \"Let me run the frends-canvas-arranger agent to verify the Catch path is wired and positioned clearly.\"\n</example>\n\n<example>\nContext: A Process draft was just changed through the Frends MCP server.\nuser: \"Replace the Map record Code shape with a Visual Data Mapper\"\nassistant: \"I've added the mapper to draft 1617 and rewired the Foreach.\"\n<commentary>An MCP draft was changed, so launch frends-canvas-arranger with the draft id before validating.</commentary>\nassistant: \"Now let me run the frends-canvas-arranger agent on draft 1617 to check the wiring and the layout.\"\n</example>"
 model: opus
 color: blue
 ---
@@ -57,7 +57,28 @@ After integrity, make the diagram readable. Frends BPMN stores layout in the dia
 - **No edge may pass through an unrelated shape; no diagonal segments.** Perpendicular riser/rail crossings are acceptable.
 - **Spacing:** keep containers tight (label band above the lane, small padding below the deepest rail); widen locally when labels are long.
 
-## Working Process
+## On the MCP route (a draft id instead of a file)
+
+You cannot set coordinates through the MCP tools; the process builder places shapes. Work like this:
+
+1. Read the draft with `process_get_structure` and `get_process_data`. Map the nodes and connections
+   and run the Priority 1 checks on them. Report what you find; fix wiring only when the intent is
+   clear, with `process_add_connection` or `process_remove_connection`.
+2. Save the `get_process_data` result as JSON and run `check_canvas.py` on it (see Working Process
+   step 2 for the counts). Keep the table.
+3. Send a relayout: `process_batch_mutate` with `forceRelayout: true` and one `EditShape` that
+   repeats a shape's current config (read it with `process_get_shape_config`).
+   `process_edit_shape` has no `forceRelayout` parameter (seen on 6.4.0.1164). Do this on every
+   run, even when the builder already relayouted. Ask first when the Process belongs to someone
+   else.
+4. Save `get_process_data` again and run `check_canvas.py` on it. Report both tables and name the
+   shapes behind every count left, so the person can fix them in the editor or through an edited
+   Platform API export.
+5. Run `validate_process` at the end and report the result.
+
+Never delete shapes on this route either.
+
+## Working Process (a file)
 
 1. Read the Process file (and `references/process-file-format/`).
 2. Run `python3 <skill-base-path>/scripts/check_canvas.py <file> [more files]` (skill: `frends-ipaas-developer`) and keep its table. It reads a Platform API export and a saved MCP `get_process_data` result. Its docstring defines each count: integrity (I), edges through shapes (L1), diagonal segments (L2), endpoints off the shape boundary (L3), shapes outside their container (L4), overlapping siblings (L5), annotation overlaps (L6), lane and gap (L7). Check the known defects in `canvas-layout-conventions.md` § Checking the canvas first.
