@@ -16,18 +16,21 @@
 #   update --guid <templateGuid> --process-id <processVersionId> --name "<template name>"
 #          [--description "<text>"] [--major N --minor N] [--template-tags a,b] [--process-tags a,b] [--link]
 #              PUT  /api/v1/process-templates   (a new template version from a Process version)
+#   delete --ids <templateId,...> --confirm
+#              DELETE /api/v1/process-templates?templateIds=..  (without --confirm: shows what it would delete)
 #   update-processes --id <templateId> --process-ids <id,...>
 #              PUT  /api/v1/process-templates/{templateId}/update-processes
 #
 # --process-id is the Process version id (`id` in frends-process-list.sh --raw), so the Process
 # must be promoted first: a draft has no version id. --link links that Process to the template.
-# create-process, create, update and update-processes change the tenant: run them only on the
+# create-process, create, update, update-processes and delete change the tenant: run them only on the
 # person's confirmation.
 # A template is portable when its configuration is in Process Variables (#var) rather
 # than Environment Variables (#env); see references/process-file-format/templates-and-imports.md.
 # STATUS: checked against the 6.3.2 and 6.4.0.1164 OpenAPI documents. list, create and export
 # confirmed live on 6.4.0.1164 (2026-12-02): create returns {"data": <templateId>} and the template
-# is listed as v0.1 under the Process's name. update, update-processes and create-process not yet run. Confirmed live on 6.3.2.5468
+# is listed as v0.1 under the Process's name. update, update-processes and create-process not yet run;
+# delete dry run confirmed live, the delete itself not yet run. Confirmed live on 6.3.2.5468
 # (frends-smoke-test.sh, frends-write-test.sh): list. export and create-process not yet run: the
 # test tenant still had no Process Template on 2026-10-09.
 set -euo pipefail
@@ -37,7 +40,7 @@ source "$SCRIPT_DIR/frends-common.sh"
 
 CMD="${1:-}"; shift || true
 NAME="" TYPE="" IDS="" ID="" OUT="" DESC="" VARS="null" RAW="false"
-PID="" TGUID="" MAJOR="" MINOR="" TTAGS="" PTAGS="" LINK="false" PIDS=""
+CONFIRM="false" PID="" TGUID="" MAJOR="" MINOR="" TTAGS="" PTAGS="" LINK="false" PIDS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="$2"; shift 2;;
@@ -56,6 +59,7 @@ while [[ $# -gt 0 ]]; do
     --template-tags) TTAGS="$2"; shift 2;;
     --process-tags) PTAGS="$2"; shift 2;;
     --link) LINK="true"; shift;;
+    --confirm) CONFIRM="true"; shift;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -106,6 +110,22 @@ case "$CMD" in
     expect_ok "$( [[ "$CMD" == create ]] && echo "Create" || echo "Update" ) Process Template" || exit 1
     echo "$RESPONSE_BODY" | jq '.'
     ;;
+  delete)
+    [[ -z "$IDS" ]] && { echo "ERROR: delete requires --ids <templateId,...>" >&2; exit 2; }
+    frends_api GET "process-templates?PageSize=200"
+    expect_ok "List Process Templates" || exit 1
+    FOUND=$(echo "$RESPONSE_BODY" | jq -r --arg ids "$IDS" '($ids | split(",") | map(select(. != "") | tonumber)) as $want
+      | .data[] | select(.id as $i | $want | index($i)) | "id=\(.id)\t\(.name)\tv\(.majorVersion).\(.minorVersion)"')
+    WANT=$(echo "$IDS" | tr ',' '\n' | sed '/^$/d' | wc -l | tr -d ' ')
+    GOT=$(printf '%s' "$FOUND" | grep -c . || true)
+    echo "$FOUND"
+    [[ "$GOT" != "$WANT" ]] && { echo "ERROR: ${WANT} id(s) given, ${GOT} found. Nothing deleted." >&2; exit 1; }
+    if [[ "$CONFIRM" != "true" ]]; then echo "Dry run: nothing deleted. Add --confirm to delete these templates."; exit 0; fi
+    QS=$(echo "$IDS" | tr ',' '\n' | sed '/^$/d' | sed 's/^/templateIds=/' | paste -sd'&' -)
+    frends_api DELETE "process-templates?${QS}"
+    expect_ok "Delete Process Templates" || exit 1
+    echo "Deleted ${GOT} Process Template(s). Processes made from them are not affected."
+    ;;
   update-processes)
     [[ -z "$ID" || -z "$PIDS" ]] && { echo "ERROR: update-processes requires --id and --process-ids" >&2; exit 2; }
     BODY=$(jq -cn --arg v "$PIDS" '{processIds: ($v | split(",") | map(select(. != "") | tonumber))}')
@@ -114,7 +134,7 @@ case "$CMD" in
     echo "$RESPONSE_BODY" | jq '.'
     ;;
   *)
-    echo "Usage: frends-templates.sh <list|export|create-process|create|update|update-processes> [options]" >&2
+    echo "Usage: frends-templates.sh <list|export|create-process|create|update|update-processes|delete> [options]" >&2
     exit 2
     ;;
 esac
