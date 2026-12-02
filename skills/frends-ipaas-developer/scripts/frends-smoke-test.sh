@@ -150,7 +150,7 @@ else skip "api-specs show" "no API specification"; fi
 
 BASE="${FRENDS_API_BASE_URL:-https://${FRENDS_TENANT}.frendsapp.com}"; BASE="${BASE%/}"
 SSL=""; [[ "${FRENDS_VERIFY_SSL:-true}" == "false" ]] && SSL="-k"
-if curl -s $SSL --max-time 60 -o "$WORK/swagger.json" -H "Authorization: Bearer $(get_token)" "$BASE/v1.0/swagger.json" && jq -e .paths "$WORK/swagger.json" >/dev/null 2>&1; then
+if curl -s $SSL --max-time 60 -o "$WORK/swagger.json" -H @<(printf 'Authorization: Bearer %s\n' "$(get_token)") "$BASE/v1.0/swagger.json" && jq -e .paths "$WORK/swagger.json" >/dev/null 2>&1; then
   cp "$WORK/swagger.json" "$OUTDIR/swagger-$TS.json"
   run "check_api_drift.py (live OpenAPI)" python3 "$S/check_api_drift.py" "$WORK/swagger.json"
 else skip "check_api_drift.py (live OpenAPI)" "could not fetch /v1.0/swagger.json"; fi

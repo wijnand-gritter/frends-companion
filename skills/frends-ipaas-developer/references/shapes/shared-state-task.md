@@ -54,8 +54,21 @@ including for operations that ignore them (read-only ops carry `valueExpression`
 - `ttlMultiplier` is the TTL unit in seconds (observed: 60 = minutes, 3600 = hours);
   TTL = `ttlValue x ttlMultiplier`.
 - `isGlobalScope: true` = available to all Processes in the Agent Group.
+- TTL runs from 1 minute to 30 days (720 hours) (docs). A watermark that must outlive a month
+  needs another store, or a run that refreshes it with `UpdateTTL` before it expires.
 - `PromoteResultAs` works on this shape; the promoted name must also be listed in the process's
   `PromotedResultVariablesJson`.
+
+## Limits and storage (docs)
+- A value holds at most 100,000 characters of serialised JSON. On-premises Agents can change this
+  with `MaxProcessSharedStateValueSize` in the Agent settings. A key holds at most 500 characters.
+  A full API response or a file belongs in blob or file storage, with only its reference in
+  Shared State.
+- Values live in the Agent Group's database. With a local SQLite database per Agent, values are
+  not shared between Agents, so a global-scope key written on Agent A is invisible on Agent B.
+- SQLite is file based and can lock under concurrent access, which surfaces as errors in Processes
+  running at the same time. SQL Server is advised for high availability.
+- Shared State uses the same database as the Agent Group, so heavy use slows every Process there.
 
 Concurrent first writes to the same key could deadlock before 6.3.1. On older tenants, seed the
 key once (for example in a setup run) before parallel executions write to it.

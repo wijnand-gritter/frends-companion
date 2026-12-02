@@ -91,6 +91,12 @@ are not enough.
   [references/guides/error-handling.md](references/guides/error-handling.md).
 - Production logs on "Only errors"; promoted values are logged at every level:
   [references/guides/debugging.md](references/guides/debugging.md).
+- When something fails, look the symptom up before you change anything:
+  [references/guides/error-reference.md](references/guides/error-reference.md). Then work in tiers:
+  the shape or trigger reference, a confirmed example in this skill, the live docs, and at most
+  three or four experiments. If it still fails, stop and give the person a summary of what you
+  tried, what each attempt returned and what you would try next; do not keep retrying
+  `validate_process`, an import or a call in a loop.
 - **Gateway branches must join at one node or terminate; `#result` does not survive joins** —
   [references/process-file-format/structured-flow-rules.md](references/process-file-format/structured-flow-rules.md) ·
   [references/expressions/result-reference-scope.md](references/expressions/result-reference-scope.md).
@@ -128,6 +134,7 @@ live docs before either wins.
 [environment-variables](references/concepts/environment-variables.md) ·
 [api-management](references/concepts/api-management.md) ·
 [certificates](references/concepts/certificates.md) ·
+[monitoring-rules](references/concepts/monitoring-rules.md) ·
 [add-on-products](references/concepts/add-on-products.md)
 
 ### Triggers — `references/triggers/`
@@ -182,6 +189,7 @@ Documentation/wiring: [sequence-flow](references/shapes/sequence-flow.md) ·
 [error-handling](references/guides/error-handling.md) ·
 [code-shape-style](references/guides/code-shape-style.md) ·
 [deployment](references/guides/deployment.md) · [debugging](references/guides/debugging.md) ·
+[error-reference](references/guides/error-reference.md) ·
 [subprocess-extraction](references/guides/subprocess-extraction.md) ·
 [cli_tool_reference](references/guides/cli_tool_reference.md) ·
 [staying-current](references/guides/staying-current.md)
