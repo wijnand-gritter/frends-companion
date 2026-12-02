@@ -9,6 +9,22 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+### Added
+- `scripts/check_canvas.py` measures a Process canvas: integrity, edges through shapes, diagonal
+  segments, endpoints off their shape, shapes outside their container, overlapping siblings,
+  annotation overlaps, and lane and gap. It reads a Platform API export and a saved MCP
+  `get_process_data` result, and exits 0 only when every count is zero.
+- `canvas-layout-conventions.md` § Checking the canvas: the defects incremental MCP edits leave
+  (an inserted shape on top of the next one, containers that do not grow, loops off the lane), and
+  stacking two annotations on one shape.
+
+### Changed
+- The `frends-canvas-arranger` agent runs `check_canvas.py` before and after its changes, changes
+  coordinates only, and reports both tables. It is no longer file route only: it also checks an
+  export edited by a script on the Platform API route and audits a Process built through the MCP.
+  Found when it caught a diagonal association and 27 off-lane shapes that a scripted layout repair
+  had missed.
+
 ## [0.9.2] - 2026-11-27
 
 The Visual Data Mapper becomes the rule for every JSON mapping on 6.4.
