@@ -9,7 +9,9 @@ USAGE
   python3 check_api_drift.py swagger.json --write    # refresh the snapshot after reviewing the report
 
 Get swagger.json from https://<tenant>.frendsapp.com/v1.0/swagger.json (the Swagger UI lists it).
-Exit code 1 when a script calls an endpoint the document lacks.
+Exit code 1 when a script calls an endpoint the document lacks. A script can declare an endpoint
+that only some tenants have with a comment line `# OPTIONAL-ROUTE: GET /api/v1/audit-log`; a missing
+optional endpoint is reported as "optional", not as broken.
 """
 import argparse
 import glob
@@ -34,6 +36,15 @@ def operations(doc):
 def snapshot():
     with open(SNAPSHOT, encoding="utf-8") as f:
         return {l.strip() for l in f if l.strip() and not l.startswith("#")}
+
+
+def optional_routes():
+    """Endpoints that scripts mark as present on some tenants only."""
+    found = set()
+    for sh in glob.glob(os.path.join(HERE, "frends-*.sh")):
+        for m in re.finditer(r"^# OPTIONAL-ROUTE: ([A-Z]+) (\S+)", open(sh, encoding="utf-8").read(), re.M):
+            found.add((m.group(1), m.group(2)))
+    return found
 
 
 def script_paths():
@@ -79,7 +90,12 @@ def main(argv=None):
         print("  added   ", op)
     for op in removed:
         print("  removed ", op)
-    broken = [c for c in sorted(script_paths()) if not matches(c, live)]
+    optional = optional_routes()
+    missing = [c for c in sorted(script_paths()) if not matches(c, live)]
+    broken = [c for c in missing if (c[0], c[1]) not in optional]
+    for method, path, script in missing:
+        if (method, path) in optional:
+            print(f"  optional {script}: {method} {path} (not enabled on this tenant)")
     for method, path, script in broken:
         print(f"  BROKEN   {script}: {method} {path}")
     if args.write:

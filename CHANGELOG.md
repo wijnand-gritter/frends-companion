@@ -9,6 +9,30 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-02
+
+New read-only scripts, an endpoint tester and review checks taken from Frends' own plugin.
+
+### Added
+- `frends-certificates.sh`: `list` across every Agent Group, `--expiring-days N` (exit 1 when a
+  certificate expires within N days, for a scheduled check), `show` with the install status per
+  Agent, and `usages`. Confirmed live on 6.4.0.1164; the list call needs the Agent Group's internal
+  name, so the script walks all of them.
+- `frends-audit-log.sh`: the tenant's audit trail by date, user and action. The route is enabled
+  per tenant by Frends Support; on the Conclusion tenant it answers 403, which the script explains
+  instead of retrying.
+- `frends-endpoint-test.sh` and `guides/testing-endpoints.md`: call an HTTP or API trigger on an
+  Agent Group without hand-written curl. A dry run by default; the API key comes from `.env`
+  through a header file; one retry on a cold start; a status table for reading the answer.
+- Reviewer 0.4.0: NAM-07 (no "test", "demo", "mock", "dummy" or "temp" in names a reader sees),
+  STR-06 (Code Task lines of 100 characters or fewer, no lambdas), API-08 (a version segment in
+  the HTTP route), all automatic; SEC-08 (connection string and password are two Environment
+  Variables), STR-07 (no crossing flows, measured by `check_canvas.py`) and STR-08 (merged
+  branches and no delegates before a Checkpoint) as manual checks.
+- `check_api_drift.py` accepts `# OPTIONAL-ROUTE:` in a script for an endpoint only some tenants
+  have, and reports it as optional instead of broken.
+- The smoke test runs `certificates list` and the endpoint dry run.
+
 ## [0.13.0] - 2026-12-02
 
 Safer Platform API scripts and the gaps found in a review against the
