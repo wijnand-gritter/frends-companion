@@ -9,6 +9,23 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
+Deletes on the Platform API route, with a dry run as the default.
+
+### Added
+- `frends-process-delete.sh` deletes a Process through the Platform API
+  (`DELETE /processes/{guid}`), which removes every version and undeploys it from every Agent
+  Group. It is a dry run unless `--confirm` repeats the exact Process name, and it stops when the
+  Process is deployed outside Development, is a Subprocess, or a template is linked to it or has its
+  name, unless the matching `--allow-*` flag is given. An already deleted Process is reported, not
+  an error. The smoke test runs its dry run.
+- `frends-templates.sh delete --ids`: a dry run unless `--confirm`, and it refuses when an id is not
+  found. The delete is soft: the template stays in the API's list with `isDeleted` true, so `list`
+  now hides deleted templates unless `--deleted`.
+- Both deletes confirmed live on 6.4.0.1164 on a throwaway Process and template. A Process delete
+  also works on Development, where `frends-deploy.sh undeploy` is refused.
+
 ## [0.11.0] - 2026-12-02
 
 The Platform API checked on 6.4, Process Templates created through the API, and the canvas arranger

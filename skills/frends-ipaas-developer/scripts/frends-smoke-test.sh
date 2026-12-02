@@ -135,6 +135,9 @@ run "tags all (Process)" bash "$S/frends-tags.sh" all --type Process
 if [[ -n "$PGUID" ]]; then run "tags get" bash "$S/frends-tags.sh" get --guids "$PGUID"
 else skip "tags get" "no Process guid"; fi
 
+if [[ -n "$PGUID" ]]; then run "process-delete (dry run)" bash "$S/frends-process-delete.sh" --guid "$PGUID"
+else skip "process-delete (dry run)" "no Process guid"; fi
+
 run "templates list" bash "$S/frends-templates.sh" list --raw
 TID="$(first_id id)"
 if [[ -n "$TID" ]]; then run "templates export" bash "$S/frends-templates.sh" export --ids "$TID" --out "$WORK/template.json"
