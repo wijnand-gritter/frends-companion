@@ -9,6 +9,19 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+### Added
+- `frends-templates.sh create`, `update` and `update-processes`: create a Process Template from a
+  promoted Process, save a new template version, and move linked Processes to it. Taken from the
+  6.4.0.1164 OpenAPI document; not yet run.
+
+### Changed
+- Platform API checked on 6.4.0.1164: every read script passes the smoke test. The operation
+  snapshot now holds 111 operations; 6.4 adds the certificate and ACME endpoints and
+  `/api/v1/data-protection/status`, and removes none.
+- `frends-smoke-test.sh` reads the last page of a Process's versions when the first page has no
+  live version, and keeps the tenant's OpenAPI document next to its log.
+- Certificate, template and export references name the 6.4 endpoints and export values.
+
 ## [0.10.0] - 2026-12-02
 
 A measured canvas check, and the canvas arranger on every route.

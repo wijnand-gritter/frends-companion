@@ -43,8 +43,8 @@ order, and name the route in the reply.
 | Environment Variable values per Environment | none | `frends-env-vars.sh set` | Control Panel |
 | Tasks: find, inspect, import | `list_tasks`, `search_task_packages`, `inspect_task`, `import_task` | none | Control Panel Tasks page |
 | Tags | none | `frends-tags.sh` | Control Panel |
-| Certificates (6.4) | none | none yet: the operations are in the 6.4 Platform API, not in the scripts | Control Panel |
-| Process Templates | none | `frends-templates.sh` | Control Panel |
+| Certificates (6.4) | none | none yet: `/api/v1/certificates` and `/api/v1/acme` are in the 6.4 Platform API, not in the scripts | Control Panel |
+| Process Templates: list, export, create from or update with a promoted Process, update linked Processes | none | `frends-templates.sh` | Control Panel |
 | API specifications | none | `frends-api-specs.sh` | Control Panel |
 | Export for backup or version control | none | `frends-process-pull.sh`, `frends-process-pull.sh --batch` | Control Panel |
 

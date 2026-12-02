@@ -10,11 +10,24 @@
 #   create-process --id <templateId> --name "<process name>" [--description "<text>"]
 #                  [--variables '<json array of ProcessVariable>']
 #              POST /api/v1/process-templates/{templateId}/create-process
+#   create --process-id <processVersionId> --name "<template name>" [--description "<text>"]
+#          [--major N --minor N] [--template-tags a,b] [--process-tags a,b] [--link]
+#              POST /api/v1/process-templates   (a new template from a Process version)
+#   update --guid <templateGuid> --process-id <processVersionId> --name "<template name>"
+#          [--description "<text>"] [--major N --minor N] [--template-tags a,b] [--process-tags a,b] [--link]
+#              PUT  /api/v1/process-templates   (a new template version from a Process version)
+#   update-processes --id <templateId> --process-ids <id,...>
+#              PUT  /api/v1/process-templates/{templateId}/update-processes
 #
-# create-process changes the tenant: run it only on the person's confirmation.
+# --process-id is the Process version id (`id` in frends-process-list.sh --raw), so the Process
+# must be promoted first: a draft has no version id. --link links that Process to the template.
+# create-process, create, update and update-processes change the tenant: run them only on the
+# person's confirmation.
 # A template is portable when its configuration is in Process Variables (#var) rather
 # than Environment Variables (#env); see references/process-file-format/templates-and-imports.md.
-# STATUS: checked against the 6.3.2 OpenAPI document. Confirmed live on 6.3.2.5468
+# STATUS: checked against the 6.3.2 and 6.4.0.1164 OpenAPI documents; list confirmed live on
+# 6.4.0.1164 (2026-12-02). create, update and update-processes added from the 6.4 document, not yet
+# run. Confirmed live on 6.3.2.5468
 # (frends-smoke-test.sh, frends-write-test.sh): list. export and create-process not yet run: the
 # test tenant still had no Process Template on 2026-10-09.
 set -euo pipefail
@@ -24,6 +37,7 @@ source "$SCRIPT_DIR/frends-common.sh"
 
 CMD="${1:-}"; shift || true
 NAME="" TYPE="" IDS="" ID="" OUT="" DESC="" VARS="null" RAW="false"
+PID="" TGUID="" MAJOR="" MINOR="" TTAGS="" PTAGS="" LINK="false" PIDS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NAME="$2"; shift 2;;
@@ -34,6 +48,14 @@ while [[ $# -gt 0 ]]; do
     --description) DESC="$2"; shift 2;;
     --variables) VARS="$2"; shift 2;;
     --raw) RAW="true"; shift;;
+    --process-id) PID="$2"; shift 2;;
+    --process-ids) PIDS="$2"; shift 2;;
+    --guid) TGUID="$2"; shift 2;;
+    --major) MAJOR="$2"; shift 2;;
+    --minor) MINOR="$2"; shift 2;;
+    --template-tags) TTAGS="$2"; shift 2;;
+    --process-tags) PTAGS="$2"; shift 2;;
+    --link) LINK="true"; shift;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -68,8 +90,31 @@ case "$CMD" in
     expect_ok "Create Process from Template" || exit 1
     echo "$RESPONSE_BODY" | jq '.'
     ;;
+  create|update)
+    [[ -z "$PID" || -z "$NAME" ]] && { echo "ERROR: $CMD requires --process-id and --name" >&2; exit 2; }
+    [[ "$CMD" == "update" && -z "$TGUID" ]] && { echo "ERROR: update requires --guid <templateGuid>" >&2; exit 2; }
+    tags() { jq -cn --arg v "$1" 'if $v == "" then null else ($v | split(",") | map(select(. != ""))) end'; }
+    BODY=$(jq -cn --arg p "$PID" --arg n "$NAME" --arg d "$DESC" --arg g "$TGUID" \
+      --arg ma "$MAJOR" --arg mi "$MINOR" --argjson tt "$(tags "$TTAGS")" --argjson pt "$(tags "$PTAGS")" \
+      --argjson link "$LINK" '{processId:($p|tonumber), name:$n, description:$d,
+        templateTags:$tt, processTags:$pt, linkProcessToCreatedTemplate:$link}
+        + (if $g  == "" then {} else {guid:$g} end)
+        + (if $ma == "" then {} else {templateMajorVersion:($ma|tonumber)} end)
+        + (if $mi == "" then {} else {templateMinorVersion:($mi|tonumber)} end)')
+    if [[ "$CMD" == "create" ]]; then frends_api POST "process-templates" -H "Content-Type: application/json" -d "$BODY"
+    else frends_api PUT "process-templates" -H "Content-Type: application/json" -d "$BODY"; fi
+    expect_ok "$( [[ "$CMD" == create ]] && echo "Create" || echo "Update" ) Process Template" || exit 1
+    echo "$RESPONSE_BODY" | jq '.'
+    ;;
+  update-processes)
+    [[ -z "$ID" || -z "$PIDS" ]] && { echo "ERROR: update-processes requires --id and --process-ids" >&2; exit 2; }
+    BODY=$(jq -cn --arg v "$PIDS" '{processIds: ($v | split(",") | map(select(. != "") | tonumber))}')
+    frends_api PUT "process-templates/${ID}/update-processes" -H "Content-Type: application/json" -d "$BODY"
+    expect_ok "Update Processes to the template version" || exit 1
+    echo "$RESPONSE_BODY" | jq '.'
+    ;;
   *)
-    echo "Usage: frends-templates.sh <list|export|create-process> [options]" >&2
+    echo "Usage: frends-templates.sh <list|export|create-process|create|update|update-processes> [options]" >&2
     exit 2
     ;;
 esac

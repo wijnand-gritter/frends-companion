@@ -1,9 +1,11 @@
-# Frends Platform API operations, Frends 6.3.2.5468, OpenAPI document v1.0 (92 operations).
+# Frends Platform API operations, OpenAPI document 1.0.0 (111 operations).
 # Refresh with: python3 scripts/check_api_drift.py <swagger.json> --write
+DELETE /api/v1/acme/accounts/{accountGuid}
 DELETE /api/v1/api-management/access/api-keys/{id}
 DELETE /api/v1/api-management/api-specifications/{apiSpecificationId}/agent-group/{agentGroupId}
 DELETE /api/v1/api-management/api-specifications/{apiSpecificationId}/{apiVersion}/api-passthrough/{passthroughConfigId}
 DELETE /api/v1/api-policies/{id}
+DELETE /api/v1/certificates/{certificateGuid}
 DELETE /api/v1/environment-variables/{schemaId}
 DELETE /api/v1/private-application/{id}
 DELETE /api/v1/process-deployments/{id}
@@ -12,6 +14,11 @@ DELETE /api/v1/process-templates
 DELETE /api/v1/processes/{processGuid}
 DELETE /api/v1/tags
 DELETE /api/v1/tags/{elementGuid}
+GET /api/v1/acme/accounts
+GET /api/v1/acme/accounts/{accountGuid}
+GET /api/v1/acme/orders
+GET /api/v1/acme/orders/{orderGuid}
+GET /api/v1/acme/providers
 GET /api/v1/agent-groups/{agentGroupId}
 GET /api/v1/agents/{agentId}/events
 GET /api/v1/agents/{agentId}/status
@@ -25,6 +32,10 @@ GET /api/v1/api-management/api-specifications/{id}/{apiVersion}
 GET /api/v1/api-policies
 GET /api/v1/api-policies/effective-api-policy
 GET /api/v1/api-policies/{id}
+GET /api/v1/certificates
+GET /api/v1/certificates/{certificateGuid}
+GET /api/v1/certificates/{certificateGuid}/usages
+GET /api/v1/data-protection/status
 GET /api/v1/environment-variables
 GET /api/v1/environment-variables/{id}
 GET /api/v1/environments
@@ -56,6 +67,10 @@ GET /api/v1/tags
 GET /api/v1/tags/{elementType}
 PATCH /api/v1/environment-variables/{schemaId}
 PATCH /api/v1/tags
+POST /api/v1/acme/accounts
+POST /api/v1/acme/orders
+POST /api/v1/acme/orders/{orderGuid}/finalize
+POST /api/v1/acme/orders/{orderGuid}/validate
 POST /api/v1/api-management/access/api-keys
 POST /api/v1/api-management/api-specifications
 POST /api/v1/api-management/api-specifications/import
@@ -64,6 +79,10 @@ POST /api/v1/api-management/api-specifications/{id}/publish
 POST /api/v1/api-management/api-specifications/{id}/{apiVersion}/deploy/{agentGroupId}
 POST /api/v1/api-management/api-specifications/{id}/{apiVersion}/processTemplate
 POST /api/v1/api-policies
+POST /api/v1/certificates
+POST /api/v1/certificates/{certificateGuid}/activate
+POST /api/v1/certificates/{certificateGuid}/distribute
+POST /api/v1/certificates/{certificateGuid}/revoke
 POST /api/v1/environment-variables
 POST /api/v1/environment-variables/{rootSchemaId}
 POST /api/v1/instances/{agentGroupId}/{processGuid}/acknowledge
