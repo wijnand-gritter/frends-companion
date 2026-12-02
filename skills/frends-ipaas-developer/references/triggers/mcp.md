@@ -45,11 +45,31 @@ The `Parameters` of the start shape and the trigger `config` carry the same six 
   `annotations` is a JSON object of MCP tool annotations. The export shows `readOnly` and
   `idempotent`, the two that were set; the MCP builder's schema also names `destructive` and
   `openWorld`.
-- `toolName` must be unique on the Agent, which matches tool names case-insensitively (MCP builder
-  schema). Keep it to letters, digits, underscores and hyphens, at most 64 characters.
+- `toolName` must be unique across all activated Processes in the tenant; the Process editor marks
+  a duplicate as an error (docs). The Agent matches tool names case-insensitively (MCP builder
+  schema). Use letters, digits and underscores, at most 64 characters; a dot separates a namespace,
+  such as `orders.get_status` (docs guide). The same Process deployed to several Environments or
+  Agent Groups shares its tool name and counts as one tool.
 - The Process holds no access settings: no scopes, no OAuth application, no auth key. Access is
   granted outside the Process, through a Private Application Registration in the Control Panel.
+- `outputSchema` enables "Create Return Shape" on the trigger, which adds a Return with a template
+  from the schema. A Return that does not match `outputSchema` is the most common reason a tool
+  call fails (docs guide).
+
+## Access (docs)
+- Each Agent serves its tools at `https://<agent-or-load-balancer>/mcp` (JSON-RPC, `tools/list`
+  and `tools/call`). With several Agents, give clients the load balancer URL.
+- A client authenticates with a bearer token from a Private Application (Administration >
+  Private applications > Create new, then add the claim under "Custom token content").
+- The token's `mcp_tools` claim decides which tools the client sees and calls: `"*"` for all,
+  `"orders.*"` for one namespace, `"orders.get_status"` for one tool, or an array of names.
+  `tools/list` returns only the granted tools, so it is the quickest check of a claim. A missing
+  tool means its Process is not activated or the claim does not name it.
+- An AI Connector in a Process in the same Agent Group calls the tools internally and skips the
+  authentication.
 
 ## Source of truth
-`https://docs.frends.com/release-notes/frends-6.3/new-features`; fetch the live trigger reference
+`https://docs.frends.com/reference/triggers/mcp-trigger.md`,
+`https://docs.frends.com/guides/ai-features/how-to-create-mcp-tools-with-the-mcp-trigger.md` (both
+read 2026-12-02) and `https://docs.frends.com/release-notes/frends-6.3/new-features`; fetch the live trigger reference
 via [../guides/staying-current.md](../guides/staying-current.md) for current configuration fields.
