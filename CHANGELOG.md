@@ -15,6 +15,9 @@ versions were released from a different repository and have no tag here.
   6.4.0.1164 OpenAPI document; not yet run.
 
 ### Changed
+- The `frends-canvas-arranger` agent now runs after every build or change, on every route. On the
+  MCP route it checks the wiring, sends a relayout and reads the diagram back for crossing lines and
+  overlapping shapes. `SKILL.md`, `mcp-build-conventions.md` and the README say so.
 - Platform API checked on 6.4.0.1164: every read script passes the smoke test. The operation
   snapshot now holds 111 operations; 6.4 adds the certificate and ACME endpoints and
   `/api/v1/data-protection/status`, and removes none.
