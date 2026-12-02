@@ -62,6 +62,7 @@ when moving a Process between tenants, never on the GUID (import).
 | List or export templates | none | `frends-templates.sh list`, `export` | Control Panel |
 | Create a Process from a template | none | `frends-templates.sh create-process` | Control Panel |
 | Create a template from a Process, or a new template version | none | `frends-templates.sh create`, `update` (needs the Process version id, so promote a draft first) | Control Panel |
+| Delete a template | none | `frends-templates.sh delete --ids` (dry run first, then `--confirm`) | Control Panel |
 | Move linked Processes to the template's latest version | none | `frends-templates.sh update-processes` | Control Panel |
 | Import a Process export | none | `frends-process-push.sh` | Control Panel import |
 
