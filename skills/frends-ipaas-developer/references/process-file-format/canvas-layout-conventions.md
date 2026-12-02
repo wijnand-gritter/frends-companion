@@ -109,6 +109,23 @@ one tag per external system the process touches (e.g. `"Tags": ["CRM", "ERP"]`),
 tag names rather than inventing near-duplicates. Whatever scheme an organisation picks, it only
 pays off if every process follows it.
 
+## Checking the canvas
+`scripts/check_canvas.py <export.json> [...]` measures a canvas instead of eyeballing it. It reads a
+Platform API export and a saved MCP `get_process_data` result, and counts integrity issues, edges
+through unrelated shapes, diagonal segments, endpoints off their shape, shapes outside their
+container, overlapping siblings, annotation overlaps, and shapes off the lane or with a gap outside
+45-120 px. Exit code 0 means every count is zero. The `frends-canvas-arranger` agent runs it before
+and after its changes.
+
+Defects it finds in Processes changed shape by shape through the MCP without `forceRelayout`:
+- An inserted shape lands at the x of the shape that follows it, on top of it.
+- A Foreach or Scope does not grow when its children move: the children stick out of the box and
+  overlap whatever comes after it.
+- A per-record loop and everything after it end up above or below the main lane.
+
+Two annotations on one shape go one above the other, not side by side: the association runs
+straight up from the shape's centre, and a second annotation beside the first makes it diagonal.
+
 ## Related
 [node-naming.md](node-naming.md) ·
 [confirmed-shape-parameters.md](confirmed-shape-parameters.md)
