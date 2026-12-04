@@ -54,21 +54,33 @@ case "$code" in
 esac
 
 # claude mcp get prints the headers, token included: only its exit code is used.
-if claude mcp get "$NAME" >/dev/null 2>&1; then
+if claude mcp get "$NAME" </dev/null >/dev/null 2>&1; then
   if [[ $REPLACE -eq 0 ]]; then
     echo "ERROR: a server named '$NAME' is already registered here. Use --replace to change it." >&2
     exit 1
   fi
-  claude mcp remove "$NAME" --scope local >/dev/null
+  claude mcp remove "$NAME" --scope local </dev/null >/dev/null
   echo "removed the earlier '$NAME' registration for this folder"
 fi
 
-read -r -s -p "MCP token for $URL (input hidden): " token
+# A terminal in line mode takes at most 1024 characters per line on macOS (MAX_CANON) and drops
+# the rest, Enter included, so a pasted token hangs `read -s`. Read without line mode and echo.
+saved_tty=$(stty -g)
+restore_tty() { stty "$saved_tty" 2>/dev/null || true; }
+trap restore_tty EXIT
+trap 'restore_tty; echo; exit 130' INT TERM
+printf 'MCP token for %s (paste it, then press Enter; input hidden): ' "$URL"
+stty -echo -icanon min 1 time 0
+IFS= read -r token
+restore_tty
 echo
+token="${token//[$'\r\t ']/}"
+token="${token#Bearer}"
 [[ -n "$token" ]] || { echo "ERROR: no token entered" >&2; exit 1; }
+echo "received a token of ${#token} characters"
 
 claude mcp add --transport http --scope local "$NAME" "$URL" \
-  --header "Authorization: Bearer $token" >/dev/null
+  --header "Authorization: Bearer $token" </dev/null
 unset token
 
 echo "registered '$NAME' for $(pwd)"
