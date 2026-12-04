@@ -9,6 +9,13 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-04
+
+### Fixed
+- The README said Desktop chat uses only claude.ai connectors and advised one connector per tenant.
+  It now describes the route Frends documents: one `mcp-remote` entry per tenant in
+  `claude_desktop_config.json`, each with its own tenant's token, with `npx` on macOS.
+
 ## [0.16.0] - 2026-12-04
 
 One workspace per tenant: no shared `.env`, and an MCP server per workspace.
@@ -619,7 +626,8 @@ tenant, and native shapes as the build default.
 ## [0.1.0] - initial scaffold
 - Initial Frends Companion plugin, marketplace, and bundled skill.
 
-[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.0...main
+[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.1...main
+[0.16.1]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.0...frends-companion-developer--v0.16.1
 [0.16.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.15.0...frends-companion-developer--v0.16.0
 [0.15.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.14.0...frends-companion-developer--v0.15.0
 [0.14.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.13.0...frends-companion-developer--v0.14.0

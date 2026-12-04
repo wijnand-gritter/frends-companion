@@ -166,10 +166,29 @@ claude.ai connector and leave those variables unset: the workspace `CLAUDE.md` t
 only `mcp__frends__*` tools.
 
 Claude Desktop's Code tab is Claude Code and uses the same registrations per folder. Desktop chat has
-no folders and only uses claude.ai connectors. To use Frends there with several tenants, add one
-connector per tenant, named after it ("Frends ICT", "Frends Conclusion"), and switch on only the one
-you need in each conversation. Those connectors also load in Claude Code, where the workspace
-`CLAUDE.md` keeps Claude off them.
+no folders. It uses claude.ai connectors and the local servers in
+`~/Library/Application Support/Claude/claude_desktop_config.json` (Settings, Developer, Edit Config).
+Frends documents the second route: one `mcpServers` entry per tenant that runs `mcp-remote` with the
+tenant's own token. Edit the file yourself, because it holds the tokens, and restart Claude Desktop.
+
+```json
+{
+  "mcpServers": {
+    "frends-ict": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://<tenant>.frendsapp.com/mcp",
+               "--header", "Authorization:${FRENDS_AUTH}"],
+      "env": { "FRENDS_AUTH": "Bearer <token for this tenant>" }
+    }
+  }
+}
+```
+
+On macOS the command is `npx` (Node.js required); the Frends example uses `npx.cmd`, which is for
+Windows. The token sits in `env` so the space in `Bearer <token>` stays out of the arguments. A token
+issued by another tenant gets a 401, and repeated 401s can lock the account. Name each entry after
+its tenant and switch on only the one you need in each conversation. These servers load only in
+Desktop chat; Claude Code keeps using the workspace's own `frends` server.
 
 ### 3. Set up the Platform API (optional)
 
