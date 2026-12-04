@@ -9,6 +9,28 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-04
+
+One workspace per tenant: no shared `.env`, and an MCP server per workspace.
+
+### Added
+- `scripts/frends-mcp-connect.sh <tenant>` registers the workspace's own Frends MCP server
+  (`frends`, local scope) for `https://<tenant>.frendsapp.com/mcp`. The person runs it in their own
+  terminal; it asks for the token without showing it and refuses to run without a terminal.
+- The template `CLAUDE.md` names the workspace's tenant and allows only `mcp__frends__*` tools, so an
+  account-wide claude.ai connector cannot reach another tenant. The template settings deny reading
+  `~/.claude.json` and running `claude mcp get`, which show the token.
+
+### Changed
+- `/frends-companion-developer:new-workspace` no longer creates a `.env` in the User Template and
+  refuses a folder that has been used as a workspace (a `.env`, a token cache, exports or project
+  folders). Found when `/frends-init` copied one customer's `.env` and project folders into a new
+  customer's workspace.
+- The generated `/frends-init` asks for the tenant, requires an empty folder, never copies `.env`,
+  `.env.local`, token caches or activity logs, and hands the MCP registration to the person.
+  Rerun `new-workspace` to regenerate it.
+- `connect` runs per workspace only and counts only the workspace's own MCP server.
+
 ## [0.15.0] - 2026-12-02
 
 Version comparison, imports that skip unchanged Processes, and a catalogue of the official Tasks.
@@ -597,7 +619,13 @@ tenant, and native shapes as the build default.
 ## [0.1.0] - initial scaffold
 - Initial Frends Companion plugin, marketplace, and bundled skill.
 
-[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.10.0...main
+[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.0...main
+[0.16.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.15.0...frends-companion-developer--v0.16.0
+[0.15.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.14.0...frends-companion-developer--v0.15.0
+[0.14.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.13.0...frends-companion-developer--v0.14.0
+[0.13.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.12.0...frends-companion-developer--v0.13.0
+[0.12.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.11.0...frends-companion-developer--v0.12.0
+[0.11.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.10.0...frends-companion-developer--v0.11.0
 [0.10.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.2...frends-companion-developer--v0.10.0
 [0.9.2]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.1...frends-companion-developer--v0.9.2
 [0.9.1]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.0...frends-companion-developer--v0.9.1

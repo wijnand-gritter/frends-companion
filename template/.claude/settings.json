@@ -9,7 +9,10 @@
     ],
     "deny": [
       "Read(**/.env*)",
-      "Bash(*.env*)"
+      "Bash(*.env*)",
+      "Read(~/.claude.json)",
+      "Bash(*claude.json*)",
+      "Bash(claude mcp get*)"
     ]
   },
   "outputStyle": "Explanatory"

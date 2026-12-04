@@ -17,6 +17,14 @@ order, and name the route in the reply.
    `/frends-companion-developer:connect` when the person wants this route.
 3. Otherwise use files, and say which steps the developer performs in the Control Panel.
 
+## One tenant per workspace
+A workspace made with `/frends-init` names its tenant in its `CLAUDE.md` and has its own MCP
+server, `frends`, registered for that folder only by `scripts/frends-mcp-connect.sh`. There, the
+MCP route is `mcp__frends__*` and nothing else. A connector added in claude.ai, or the server of
+Frends' own `frends` plugin, belongs to the whole Claude account and points to one tenant, which
+may not be this workspace's. When `get_overview` answers from more than one server and the
+workspace names no tenant, ask the person which tenant to work on before any call.
+
 ## Fallback
 - A missing tool, a connection error or a 404 on a tool moves the operation to the next route.
 - A 401 or 403 stops the operation. Report it and check access before any retry; repeated bad
