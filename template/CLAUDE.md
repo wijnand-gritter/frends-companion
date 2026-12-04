@@ -2,9 +2,18 @@
 
 This is a Frends-oriented workspace. Load and use the `frends-ipaas-developer` skill for all Frends tasks.
 
+## This workspace's tenant
+
+This workspace works on one tenant: `{{FRENDS_TENANT}}` (`https://{{FRENDS_TENANT}}.frendsapp.com`). Every workspace has its own tenant, its own MCP server and its own `.env`.
+
+- Use only this workspace's own MCP server, `frends`, whose tools are named `mcp__frends__*`. A Frends connector added in claude.ai, or the server of Frends' own `frends` plugin, belongs to the whole Claude account and may point to another tenant. Never call its tools here.
+- When no `mcp__frends__get_overview` tool answers, MCP is not set up for this workspace. Ask the user to run `bash <skill-base>/scripts/frends-mcp-connect.sh {{FRENDS_TENANT}}` in their own terminal, from this folder, and then to restart Claude Code here. Never run it yourself and never suggest the `!` prefix: it asks for the MCP token, which must stay out of the conversation.
+- Never run `claude mcp get` and never read `~/.claude.json`: both show the MCP token.
+- `FRENDS_TENANT` in `.env` is `{{FRENDS_TENANT}}` as well.
+
 Choose the route per operation, in this order, and name it in your reply:
 
-1. The Frends MCP server, when a `get_overview` tool answers. When Frends' own `frends` plugin is installed, its skills run the MCP workflows (plan, build, review against the plan, diagnose, run); the companion adds the house standard, its conventions overlay and `frends-reviewer`.
+1. This workspace's Frends MCP server, when `mcp__frends__get_overview` answers. When Frends' own `frends` plugin is installed, its skills run the MCP workflows (plan, build, review against the plan, diagnose, run); the companion adds the house standard, its conventions overlay and `frends-reviewer`.
 2. The Platform API scripts in the skill's `scripts/` directory (`bash <skill-base-path>/scripts/frends-*.sh`), for what MCP does not cover (tags, templates, API specifications, Environment Variable values, exports, instance acknowledgement) or when MCP is absent.
 3. Generated files: `generate_process.py` and manual import in the Control Panel.
 
@@ -24,7 +33,7 @@ Review Processes and custom Tasks with the `frends-reviewer` skill, and run its 
 
 ## Credentials & .env
 
-`.env` serves the Platform API route only; the MCP route needs no `.env`. You cannot read `.env`: project settings block it. The scripts source it and exchange the credentials for a short-lived bearer token.
+`.env` serves the Platform API route only; the MCP route needs no `.env`. The MCP token is kept by Claude Code itself, for this folder only (see above). You cannot read `.env`: project settings block it. The scripts source it and exchange the credentials for a short-lived bearer token.
 
 | Need | Command |
 |---|---|

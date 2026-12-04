@@ -79,6 +79,7 @@ through Frends API Management; they do not open the Platform API.
 
 | Script | What it does | Key endpoint(s) | Changes the tenant |
 |--------|--------------|-----------------|---|
+| `frends-mcp-connect.sh` | Registers the workspace's own Frends MCP server (`frends`, local scope) for `https://<tenant>.frendsapp.com/mcp`. The person runs it in their own terminal: it asks for the MCP token without showing it and refuses to run without a terminal. `--replace` for a new token. | `GET /mcp` (reachability, no token) | no |
 | `frends-env-init.sh` | Creates `.env` from `.env.example` (mode 600) and fills non-secret keys with `--set`; refuses the client secret. | none | no |
 | `frends-smoke-test.sh` | Read-only run of every script against the tenant: PASS/FAIL table, export validated and reviewed, live OpenAPI drift check; log in `active-development/feedback/`. Stops on 401/403 or an unreachable tenant. | all read endpoints | no |
 | `frends-write-test.sh` | Live test of the operations that change the tenant, on a throwaway Process in Development: import, new version, tags, deploy, activation, run, acknowledge, optionally one Environment Variable value. Prints the plan unless `--confirm`. | the write endpoints | yes, on confirmation |

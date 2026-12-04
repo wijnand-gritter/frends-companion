@@ -2,7 +2,7 @@
 description: Detect the route to the Frends tenant and set up Platform API credentials in .env
 ---
 
-Find out which route reaches the tenant and set up `.env` for the Platform API route. Run it from the workspace root, or from the User Template to give every new workspace the same `.env`.
+Find out which route reaches the tenant and set up `.env` for the Platform API route. Run it from the workspace root. Each workspace serves one tenant and has its own `.env`; never run it in the User Template.
 
 ## Rules
 
@@ -18,8 +18,10 @@ Find out which route reaches the tenant and set up `.env` for the Platform API r
 
    | Check | Pass means |
    |---|---|
-   | a `*get_overview` MCP tool answers | MCP route available |
+   | the workspace's own `mcp__frends__get_overview` answers | MCP route available |
    | `frends-env-check.sh` shows the credential keys SET and `frends-connection-test.sh` passes | Platform API route available |
+
+   A `get_overview` from a claude.ai connector or another plugin does not count: it serves the whole account and may reach another tenant. When the workspace's own server is missing, ask the user to run `bash <skill-base>/scripts/frends-mcp-connect.sh <tenant>` in their own terminal, from the workspace folder, and to restart Claude Code there. Never run it yourself: it asks for the MCP token.
 
    Report both results. With MCP available, the Platform API is optional: it adds Templates, tags, API management, batch export and instance housekeeping (see `references/guides/tooling-routes.md`). Ask whether to set it up.
 

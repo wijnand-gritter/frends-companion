@@ -123,16 +123,19 @@ Run once, in any Claude Code session:
 /frends-companion-developer:new-workspace
 ```
 
-It copies the project template to a folder you choose (your User Template) and writes a global
-`/frends-init` command. Then, per tenant or customer, open an empty folder and run:
+It copies the project template to a dedicated folder you choose (your User Template) and writes a
+global `/frends-init` command. The User Template holds no credentials and no project work: everything
+in it is copied into every workspace. Then, per tenant, open an empty folder and run:
 
 ```
 /frends-init
 ```
 
-The workspace holds the `CLAUDE.md` with the route order and safety rules, the `.env` for the
-Platform API, a `house_standards.md` for your own conventions and the folders for exports and
-feedback. Start Claude Code from that folder when you work on that tenant.
+It asks for the tenant and writes it into the workspace's `CLAUDE.md`, next to the route order and
+safety rules, a `house_standards.md` for your own conventions and the folders for exports and
+feedback. Each workspace gets its own MCP registration and its own `.env`, so ten tenants mean ten
+workspaces that cannot reach each other's tenant. Start Claude Code from that folder when you work on
+that tenant.
 
 ### 2. Connect the Frends MCP server (recommended)
 
@@ -143,23 +146,24 @@ Frends 6.3.2 or later.
 |---|---|
 | Ask Frends Support to enable Frends MCP for the tenant; `https://<tenant>.frendsapp.com/mcp` answers 405 in a browser once it is on | [How to connect an AI client to Frends MCP](https://docs.frends.com/reference/frends-mcp/how-to-connect-an-ai-client-to-frends-mcp) |
 | Create a Platform Application under API / MCP Applications in your user menu and issue a token, with only the scopes you need (`process:view`, add `process:edit` and `process:deploy` for building and deploying) | [Frends MCP permissions](https://docs.frends.com/reference/frends-mcp/frends-mcp-permissions) |
-| Install Frends' own plugin, which carries the MCP connection and the Frends build, review and diagnose skills; the companion works alongside it | [Frends MCP skills for AI clients](https://docs.frends.com/reference/frends-mcp/frends-mcp-skills-for-ai-clients) |
+| Register the server for the workspace, in your own terminal, from the workspace folder | below |
 
 ```bash
-export FRENDS_MCP_URL="https://<tenant>.frendsapp.com/mcp"
-export FRENDS_MCP_TOKEN="<token>"            # in your shell profile, never in a committed file
-claude plugin marketplace add Frends-Product-Management/frends-claude-plugin
-claude plugin install frends@frends
+bash <skill-base>/scripts/frends-mcp-connect.sh <tenant>
 ```
 
-Without Frends' plugin, add the server directly:
+The script asks for the token without showing it and registers the server `frends` with local
+scope. Claude Code keeps that registration, token included, in `~/.claude.json` under this folder
+only, so each workspace reaches its own tenant and nothing is copied by `/frends-init`. Run it in a
+terminal rather than through Claude or the `!` prefix, so the token stays out of the conversation.
+Start Claude Code in the folder afterwards and check with `/mcp`. For a new token, run it again with
+`--replace`.
 
-```bash
-claude mcp add --transport http frendsmcp https://<tenant>.frendsapp.com/mcp \
-  --header "Authorization: Bearer <token>"
-```
-
-Use one of the two, not both, or the same tools load twice. Check with `/mcp` in a session.
+A Frends connector added in claude.ai, and the connection of Frends' own `frends` plugin (which reads
+`FRENDS_MCP_URL` and `FRENDS_MCP_TOKEN` from your shell), serve every folder on your account and so
+reach one tenant from all of them. They suit a developer with one tenant. With several, remove the
+claude.ai connector and leave those variables unset: the workspace `CLAUDE.md` tells Claude to use
+only `mcp__frends__*` tools.
 
 ### 3. Set up the Platform API (optional)
 
@@ -220,10 +224,10 @@ matters because a Process that validates can still be unreadable on the canvas.
 | Command | What it does |
 |---|---|
 | `/frends-companion-developer:connect` | Detects the MCP and Platform API routes, creates `.env` and fills the non-secret values; you add the client secret |
-| `/frends-companion-developer:new-workspace` | Copies the project template somewhere you choose, sets up its `.env` and writes a global `/frends-init` |
+| `/frends-companion-developer:new-workspace` | Copies the project template to a dedicated folder, refuses a folder that has been used as a workspace, and writes a global `/frends-init` that asks for the tenant |
 | `/frends-companion-developer:clean` | Removes development artefacts, keeps the folder structure |
 
-Run `new-workspace` once. After that, `/frends-init` scaffolds a new Frends project from any empty
+Run `new-workspace` once. After that, `/frends-init` scaffolds a workspace for one tenant in an empty
 directory. Re-run `new-workspace` later and Claude merges the update into your template, keeping the
 preferences you set.
 
