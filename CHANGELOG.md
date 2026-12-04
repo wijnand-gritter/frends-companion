@@ -9,6 +9,23 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-04
+
+A faster canvas check. One run of the `frends-canvas-arranger` agent over five MCP drafts took
+almost three minutes and 30 tool calls, mostly on drafts where no shape had moved.
+
+### Changed
+- The agent runs after a build and after every change that adds, removes or rewires shapes. An edit
+  to shape parameters only is checked by `validate_process` or `review_process.py`, and the reply
+  says the agent was skipped.
+- On the MCP route the agent takes one draft per run; the caller starts one per draft, in parallel.
+  It runs `check_canvas.py` on the `get_process_data` result Claude Code saved instead of writing the
+  JSON out itself, and sends a relayout only when the checker finds something. The caller sends
+  `forceRelayout: true` with its own last mutation and says so.
+
+### Added
+- `check_canvas.py` also reads a result wrapped in an MCP content list.
+
 ## [0.16.1] - 2026-12-04
 
 ### Fixed
@@ -626,7 +643,8 @@ tenant, and native shapes as the build default.
 ## [0.1.0] - initial scaffold
 - Initial Frends Companion plugin, marketplace, and bundled skill.
 
-[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.1...main
+[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.17.0...main
+[0.17.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.1...frends-companion-developer--v0.17.0
 [0.16.1]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.0...frends-companion-developer--v0.16.1
 [0.16.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.15.0...frends-companion-developer--v0.16.0
 [0.15.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.14.0...frends-companion-developer--v0.15.0

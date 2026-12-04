@@ -5,7 +5,8 @@ Usage: python3 check_canvas.py export.json [export.json ...] [--quiet]
 
 Reads a Platform API export (the proprietary full-Process JSON: BPMN in Processes[0].Bpmn,
 ElementParameters as a JSON string) or a saved MCP get_process_data result (bpmnXml,
-elementParametersJson), and reports, per file:
+elementParametersJson), also when it is wrapped in an MCP content list
+([{"type": "text", "text": "<json>"}]), and reports, per file:
 
 Integrity
   I1 sequence flow refs that do not resolve, or cross a container boundary
@@ -70,13 +71,31 @@ CATEGORIES = [
 ]
 
 
+def unwrap(doc):
+    """The process document inside an MCP tool result: a content list or {"content": [...]}
+    holding the JSON as text. A plain document is returned as it is."""
+    if isinstance(doc, dict) and isinstance(doc.get("content"), list):
+        doc = doc["content"]
+    if isinstance(doc, list):
+        for item in doc:
+            if isinstance(item, dict) and isinstance(item.get("text"), str):
+                try:
+                    inner = json.loads(item["text"])
+                except ValueError:
+                    continue
+                if isinstance(inner, dict) and ("Processes" in inner or "bpmnXml" in inner):
+                    return inner
+        raise SystemExit("no Process export or get_process_data result in this MCP content list")
+    return doc
+
+
 def tag(el):
     return el.tag.split("}")[1]
 
 
 class Model:
     def __init__(self, path):
-        doc = json.load(open(path, encoding="utf-8"))
+        doc = unwrap(json.load(open(path, encoding="utf-8")))
         if "Processes" in doc:  # Platform API export
             p = doc["Processes"][0]
             self.name = p.get("Name", path)

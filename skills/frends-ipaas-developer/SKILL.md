@@ -52,11 +52,17 @@ and file routes, custom Tasks, and review with `frends-reviewer`.
 Build work ends at a validated draft. Promote, deploy, run, import a Task or create an Environment
 Variable only on the person's explicit confirmation.
 
-Always run the `frends-canvas-arranger` agent after you build or change a Process or Subprocess,
-on every route: an MCP draft, a generated file or an edited export. No exceptions, also not for a
-one-shape fix, and not when `forceRelayout` was already sent. Run it before `validate_process` or
-`review_process.py`, and say in your reply that it ran and what it found. A draft with crossing
-lines or shapes stacked on each other is not finished.
+Run the `frends-canvas-arranger` agent after you build a Process or Subprocess, and after every
+change to its shape graph: a shape added or removed, or a connection added, removed or moved. That
+holds on every route: an MCP draft, a generated file or an edited export, also for a one-shape fix.
+Run it before `validate_process` or `review_process.py`, and say in your reply that it ran and what
+it found. A draft with crossing lines or shapes stacked on each other is not finished.
+
+An edit that only changes the parameters of existing shapes, such as a connector id, a field value
+or the code in a Code shape, moves nothing: skip the agent, let `validate_process` or
+`review_process.py` check the result, and say in your reply that you skipped it and why. On the MCP
+route, send `forceRelayout: true` with your own last mutation, so the agent only has to measure.
+When several drafts changed, start one agent per draft, in parallel.
 
 ## Core mental model (always keep this straight)
 
@@ -247,8 +253,8 @@ and `TargetFramework` from a sample export of the target tenant.
   skill, and run its `review_process.py` on every Process file this skill generates, after the
   `frends-canvas-arranger` agent has checked and laid it out. That holds for the file route and for
   an export edited by a script on the Platform API route. On the MCP route the process builder lays
-  out the canvas, and the agent still runs on every draft: it audits it with `scripts/check_canvas.py`
-  on the saved `get_process_data` result.
+  out the canvas, and the agent audits every draft whose shapes or connections changed with
+  `scripts/check_canvas.py` on the `get_process_data` result Claude Code saved.
 - Operating a live tenant (list/pull/push/deploy/run/monitor): MCP first; the Platform API
   scripts per [references/guides/cli_tool_reference.md](references/guides/cli_tool_reference.md) for
   what MCP does not cover or when MCP is absent. Never hand-roll curl.
