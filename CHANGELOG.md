@@ -9,6 +9,8 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-04
+
 One workspace per tenant: no shared `.env`, and an MCP server per workspace.
 
 ### Added
@@ -617,7 +619,13 @@ tenant, and native shapes as the build default.
 ## [0.1.0] - initial scaffold
 - Initial Frends Companion plugin, marketplace, and bundled skill.
 
-[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.10.0...main
+[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.0...main
+[0.16.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.15.0...frends-companion-developer--v0.16.0
+[0.15.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.14.0...frends-companion-developer--v0.15.0
+[0.14.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.13.0...frends-companion-developer--v0.14.0
+[0.13.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.12.0...frends-companion-developer--v0.13.0
+[0.12.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.11.0...frends-companion-developer--v0.12.0
+[0.11.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.10.0...frends-companion-developer--v0.11.0
 [0.10.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.2...frends-companion-developer--v0.10.0
 [0.9.2]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.1...frends-companion-developer--v0.9.2
 [0.9.1]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.9.0...frends-companion-developer--v0.9.1

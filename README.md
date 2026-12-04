@@ -165,6 +165,12 @@ reach one tenant from all of them. They suit a developer with one tenant. With s
 claude.ai connector and leave those variables unset: the workspace `CLAUDE.md` tells Claude to use
 only `mcp__frends__*` tools.
 
+Claude Desktop's Code tab is Claude Code and uses the same registrations per folder. Desktop chat has
+no folders and only uses claude.ai connectors. To use Frends there with several tenants, add one
+connector per tenant, named after it ("Frends ICT", "Frends Conclusion"), and switch on only the one
+you need in each conversation. Those connectors also load in Claude Code, where the workspace
+`CLAUDE.md` keeps Claude off them.
+
 ### 3. Set up the Platform API (optional)
 
 The Platform API covers what MCP does not: tags, templates, API specifications, batch exports,
