@@ -195,6 +195,7 @@ Documentation/wiring: [sequence-flow](references/shapes/sequence-flow.md) ·
 [error-handling](references/guides/error-handling.md) ·
 [code-shape-style](references/guides/code-shape-style.md) ·
 [deployment](references/guides/deployment.md) · [debugging](references/guides/debugging.md) ·
+[api-route-switchover](references/guides/api-route-switchover.md) ·
 [error-reference](references/guides/error-reference.md) ·
 [testing-endpoints](references/guides/testing-endpoints.md) ·
 [subprocess-extraction](references/guides/subprocess-extraction.md) ·

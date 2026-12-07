@@ -10,6 +10,9 @@ response.
 - A general Return carries an `expression` leaf (the value to return).
 - An HTTP API Return (`SelectedTypeId: "HttpResult"`) carries `httpStatusCode` (integer),
   `httpContentType` (text), `httpContent` (json), `httpContentEncoding` (text), and `httpHeaders`.
+- `httpContent` in `csharp` mode must evaluate to a string. A `JObject` fails at run time with
+  `Wrong parameter type JObject for HTTP result content. Expected one of: String`; end the
+  expression with `.ToString()` (confirmed on 6.4.0.1164).
 - Before 6.4.0, an HTTP Return whose headers used text-mode values failed to compile. Fixed in
   6.4.0 after a rebuild: save a new version of an older Process to pick it up.
 

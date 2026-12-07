@@ -14,6 +14,35 @@ secured through the platform.
 - The embedded OpenAPI contract is stored in the trigger config (`openApiDocument`); see
   [../process-file-format/confirmed-shape-parameters.md](../process-file-format/confirmed-shape-parameters.md).
 
+## Server URLs, routes and callers (confirmed on 6.4.0.1164)
+- API specs belong to the tenant, not to an Environment. A new spec whose server URL overlaps an
+  existing one is refused, also in Development while the old spec only runs elsewhere:
+  `The server url is already in use by other OpenAPI Specifications (/api/v1/projects/hours)` for
+  a new spec on `/api/v1/projects`. Choose base paths one level deeper than needed
+  (`/api/v1/projects/hours`), so a sibling can be added later.
+- A new version of a spec cannot change its server URL: `Server url can not be modified`. Moving
+  live operations to another base path means a new spec; see
+  [../guides/api-route-switchover.md](../guides/api-route-switchover.md).
+- A route belongs to the active trigger. An API trigger and an HTTP trigger on the same path can
+  both be deployed in one Agent Group; activating one and deactivating the other moves the route
+  without a deployment.
+- HTTP triggers with `auth: ApiPolicy` (the default) are protected by API Policies too, so an HTTP
+  trigger is not a public endpoint unless its route is given public access.
+- The Process sees which API key identity admitted the request: `#trigger.data.username`,
+  `#trigger.username` and `#trigger.claimsprincipal.Identity.Name` all carry its name. Two keys in
+  two identities gave two names, which makes a per-caller rule possible, such as a DMN table from
+  identity name to the caller's administrations. The test did not separate the key's name from the
+  identity's name, so name both after the caller.
+- The API key header itself reaches the Process in `#trigger.data.header`. Never promote or log the
+  headers as a whole.
+- A request the policy refuses (401), or that no active trigger serves, creates no Process
+  Instance. Only API Monitoring or the caller's log shows it.
+- Linking an existing Process to a new spec is an editor step: replace its start with an API
+  trigger from the operation. MCP cannot add an API trigger; see
+  [../guides/api-route-switchover.md](../guides/api-route-switchover.md).
+- A Process created from an operation in API Management is invisible to MCP `list_processes` until
+  it is deployed. Open it in the editor to get a draft, or deploy it, before MCP can work on it.
+
 ## Passthrough APIs (docs)
 - A Passthrough API forwards a request on a Frends API endpoint to a target URL in another system,
   with no Process behind it. It runs on cross-platform Agents only.
