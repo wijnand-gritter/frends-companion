@@ -50,6 +50,13 @@ Via the Platform API, this is `frends-deploy.sh deploy` — see
 - **Deploy** — leaves the active/inactive Trigger state in the target unchanged.
 Manual execution works regardless of Trigger activation state.
 
+## Deleting a Process
+Deleting a Process removes all its deployments, in every Agent Group and Environment, not only in
+Development. Before deleting, run `list_processes` with the name and check that no Agent Group
+still serves traffic with it; deactivate or replace it there first. Confirmed on 6.4.0.1164, where
+deleting a bridge Process in Development took its live Production endpoint down
+([api-route-switchover.md](api-route-switchover.md)).
+
 ## Running a Process manually
 Use **Run once** to execute via the [Manual Trigger](../triggers/manual.md). An Agent must exist in
 the selected Agent Group. If the Manual Trigger defines parameters you are prompted for them. A

@@ -29,6 +29,18 @@ request body's `properties`), and `openApiDocument` (the OpenAPI contract embedd
 Read the request through `#trigger` (e.g. `#trigger.data.body.employeeId`). Return responses with a
 [Return](../shapes/return.md) / [Throw](../shapes/throw.md) using `SelectedTypeId: "HttpResult"`.
 
+## Trigger data (confirmed on 6.4.0.1164)
+- `#trigger.data.body.<field>` is parsed from the request body using the spec. It does not exist in
+  that form on an HTTP trigger; `#trigger.data.httpBody` (the raw text) exists on both.
+- `#trigger.data.username` holds the name of the API key identity that admitted the request; see
+  [../concepts/api-management.md](../concepts/api-management.md).
+- `#trigger.data.header` is a `Frends.ExecutableProcess.CaseInsensitivePropertyTree`, not a
+  dictionary, although the docs call it `Dictionary<String,String>`. Read one header by name,
+  `#trigger.data.header["X-Api-Key"]`, in any casing. A cast to `IDictionary<string,string>` fails
+  at run time; to list the header names, serialise it:
+  `JObject.Parse(JsonConvert.SerializeObject((object)#trigger.data.header)).Properties().Select(p => p.Name)`.
+- The API key header is among the headers the Process receives.
+
 ## Serialization
 JSON `Type` 0, `SelectedTypeId: "HttpApiTrigger"`. The full confirmed `config` (with `references` and
 embedded `openApiDocument`) is in

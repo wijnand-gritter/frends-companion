@@ -37,6 +37,9 @@ For reading a Process Instance and the log levels, see [debugging.md](debugging.
 | E19 | `System.DivideByZeroException` in a Schedule Trigger | "Repeat" is on with an empty or zero interval | Set a non-zero repeat interval (docs) | [schedule](../triggers/schedule.md) |
 | E20 | `System.OutOfMemoryException` | Large files read whole, verbose logging on a busy Process, or a leaking custom Task | Stream or batch the data, lower the log level, dispose objects in custom Tasks (docs) | [debugging](debugging.md), [anatomy](../tasks/anatomy.md) |
 | E21 | Successful runs do not appear in the Instance list | The log level is Only errors | Expected; promote the values support needs, or use "Log everything for" while testing (docs) | [debugging](debugging.md) |
+| E41 | `Unable to cast object of type 'Frends.ExecutableProcess.CaseInsensitivePropertyTree' to type 'System.Collections.Generic.IDictionary`2[System.String,System.String]'` | `#trigger.data.header` cast to a dictionary | Read a header by name, or serialise the tree with `JsonConvert` to list the names | [api](../triggers/api.md) |
+| E42 | `Wrong parameter type JObject for HTTP result content. Expected one of: String` | An HTTP Return's content expression returns a `JObject` | End the expression with `.ToString()` | [return](../shapes/return.md) |
+| E43 | 500 at run time after replacing an API trigger with an HTTP trigger, although `validate_process` passed | A shape still reads `#trigger.data.body.<field>`, which only the API trigger fills | Read `JObject.Parse((string)#trigger.data.httpBody)` in every shape | [http](../triggers/http.md), [api-route-switchover](api-route-switchover.md) |
 
 ## MCP route
 
@@ -46,6 +49,8 @@ For reading a Process Instance and the log levels, see [debugging.md](debugging.
 | E23 | A tool is missing, a connection error, or a 404 on a tool | The MCP server does not offer the operation | Move the operation to the Platform API route | [tooling-routes](tooling-routes.md) |
 | E24 | Shapes overlap, a Foreach or Scope does not grow, a loop sits off the main lane | Shape-by-shape edits without `forceRelayout` | Send `forceRelayout: true` on the last mutation, then run the canvas arranger | [mcp-build-conventions](mcp-build-conventions.md), [canvas-layout-conventions](../process-file-format/canvas-layout-conventions.md) |
 | E25 | The Signal Resume settings panel fails with a 404 "Could not find documentation for element type Signal resume" | The editor cannot load the shape's help text (6.4.0.1164) | Not a compile error; configure the shape with `process_add_signal_rehydration` | [signal-resume](../shapes/signal-resume.md) |
+| E44 | `list_processes` and `list_process_drafts` do not show a Process created from API Management | `list_processes` returns deployed Processes only, and the new Process has no deployment or draft yet | Open it in the editor to create a draft, or deploy it to Development | [api-management](../concepts/api-management.md) |
+| E45 | `get_overview` or `list_processes` misses an Environment, such as Production | The MCP token's user has no rights there; MCP works as that user, not as the person | Grant the rights to the MCP user, reconnect with `/mcp`, and retry; a change can take a minute to show | [tooling-routes](tooling-routes.md) |
 
 ## Platform API and import
 
@@ -60,6 +65,8 @@ For reading a Process Instance and the log levels, see [debugging.md](debugging.
 | E32 | `Value cannot be null. (Parameter 'modifier')` on import | A Process import with `Modifier: null`, which only a template import accepts | Set a non-null `Modifier`; also `GraphJson: ""` | [templates-and-imports](../process-file-format/templates-and-imports.md) |
 | E33 | "API Spec not found"; Processes listed under Unlinked processes | The API Trigger embeds the whole OpenAPI document | Embed only the one operation that Process implements | [openapi-spec-constraints](../triggers/openapi-spec-constraints.md) |
 | E34 | `Could not add trigger '<route>' on agent <name>: Value cannot be null. (Parameter 'source')` | A schema in the embedded document has no literal `properties`, such as pure `allOf` | Give every reachable schema its own `properties` | [openapi-spec-constraints](../triggers/openapi-spec-constraints.md) |
+| E46 | `The server url is already in use by other OpenAPI Specifications (<url>)` | The new spec's server URL overlaps an existing spec's, in any Environment | Use a sibling base path, or move the live operations with a bridge first | [api-management](../concepts/api-management.md), [api-route-switchover](api-route-switchover.md) |
+| E47 | `Server url can not be modified` | A new version of a spec changes the server URL | Create a new spec instead | [api-route-switchover](api-route-switchover.md) |
 
 ## Agents and deployment
 

@@ -9,6 +9,35 @@ versions were released from a different repository and have no tag here.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-07
+
+What a live API migration on a 6.4.0.1164 tenant taught about routes, specs, policies and trigger
+data. An hour registration endpoint that a caller used every minute moved off its OpenAPI spec
+without a lost request, through a temporary HTTP trigger on the same route. Deleting that bridge
+too early later took the endpoint down for half an hour, which is why the guide now fixes the
+order of the switch back.
+
+### Added
+- Switching back to linked Processes: linking is an editor step (MCP cannot add an API trigger),
+  deploy the linked version everywhere before the bridge goes, and probe routes without a key
+  (401 served, 404 not served). Deleting a Process removes it from every Agent Group, Production
+  included; added to the deployment guide and the Process concept.
+- Guide `api-route-switchover.md`: moving a live API endpoint to another spec or base path without
+  downtime. Copy the Process, swap the API trigger for an HTTP trigger on the same route, then
+  switch by activation in each Environment.
+- API Management: specs belong to the tenant, a new spec may not overlap an existing server URL, a
+  server URL cannot change in a new version, a route belongs to the active trigger, and HTTP
+  triggers are protected by API Policies. `#trigger.data.username` names the API key identity
+  that admitted the request, which makes a per-caller rule possible.
+- API trigger: `#trigger.data.header` is a `CaseInsensitivePropertyTree`, the API key header reaches
+  the Process, and `#trigger.data.body` exists only on the API trigger.
+- HTTP trigger: `auth: ApiPolicy` is the default, the route matches an API operation's URL, and how
+  to read the body after a trigger swap.
+- Return: an HTTP result's content must be a string.
+- Error reference E41 to E47: the header cast, a `JObject` as HTTP content, a leftover
+  `#trigger.data.body`, a Process from API Management that MCP cannot see, an Environment missing
+  from MCP, and the two server URL errors from API Management.
+
 ## [0.17.0] - 2026-12-04
 
 A faster canvas check. One run of the `frends-canvas-arranger` agent over five MCP drafts took
@@ -643,7 +672,8 @@ tenant, and native shapes as the build default.
 ## [0.1.0] - initial scaffold
 - Initial Frends Companion plugin, marketplace, and bundled skill.
 
-[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.17.0...main
+[Unreleased]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.18.0...main
+[0.18.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.17.0...frends-companion-developer--v0.18.0
 [0.17.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.1...frends-companion-developer--v0.17.0
 [0.16.1]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.16.0...frends-companion-developer--v0.16.1
 [0.16.0]: https://github.com/wijnand-gritter/frends-companion/compare/frends-companion-developer--v0.15.0...frends-companion-developer--v0.16.0

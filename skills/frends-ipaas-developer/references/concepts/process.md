@@ -13,6 +13,8 @@ what should happen. It usually starts with a [Trigger](../triggers/) and continu
 - Every Process starts at a Trigger and ends at a [Return](../shapes/return.md) or
   [Throw](../shapes/throw.md). See [../guides/bpmn-modeling.md](../guides/bpmn-modeling.md).
 - Each save creates a new **version** (see [../guides/deployment.md](../guides/deployment.md)).
+- Deleting a Process removes it from every Agent Group, Production included; see
+  [../guides/deployment.md](../guides/deployment.md).
 - A Process compiles into a NuGet package at build; its serialized form is described in
   [../process-file-format/proprietary-json.md](../process-file-format/proprietary-json.md).
 

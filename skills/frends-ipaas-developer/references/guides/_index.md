@@ -14,6 +14,7 @@ Cohesive workflow essays. Entity-specific detail lives in the entity files; guid
 | [native-shapes-first.md](native-shapes-first.md) | Build default: logic in Tasks, shapes and data; a Code shape only for one action nothing else expresses. |
 | [code-shape-style.md](code-shape-style.md) | House C# style for Code shapes: full-word naming, sparse why-comments, formatting. |
 | [deployment.md](deployment.md) | Promotion path, version rules, the two deploy prerequisites. |
+| [api-route-switchover.md](api-route-switchover.md) | Moving a live API endpoint to another spec or base path without downtime, with a temporary HTTP trigger. |
 | [debugging.md](debugging.md) | Reading Process Instances; log levels and log settings. |
 | [error-reference.md](error-reference.md) | Symptom-indexed lookup of known errors: cause, fix, file to read. |
 | [cli_tool_reference.md](cli_tool_reference.md) | The Platform API `frends-*.sh` tools and workflows. |
